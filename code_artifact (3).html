@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מסע הערים והכסף — משחק טריוויה</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #d8e2f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --gold-light: #fffbeb;
+      --success: #16a34a;
+      --success-light: #f0fdf4;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --purple: #7c3aed;
+      --purple-light: #f5f3ff;
+      --teal: #0d9488;
+      --teal-light: #f0fdfa;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.1);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+      direction: rtl;
+    }
+
+    /* Header */
+    .game-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      font-size: 0.92rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .btn-header {
+      background: #ffffff;
+      color: #1e3a8a;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-header:hover {
+      background: #f0f9ff;
+      transform: translateY(-1px);
+    }
+
+    .btn-header.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: none;
+    }
+
+    .btn-header.secondary:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1140px;
+      margin: 22px auto 0;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Setup Screen */
+    .step-block {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-block:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      background: var(--primary);
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Grade Grid */
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .grade-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Subject Grid */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 11px;
+    }
+
+    .subject-card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .subject-card:hover {
+      border-color: var(--primary);
+      background: #f8fbff;
+      transform: translateY(-1px);
+    }
+
+    .subject-card.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .subject-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .subject-icon {
+      font-size: 1.35rem;
+    }
+
+    /* Route & Difficulty Cards */
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .choice-card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .choice-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .choice-card.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .choice-card.selected.lvl-easy {
+      background: var(--success-light);
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .choice-card.selected.lvl-hard {
+      background: var(--purple-light);
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+
+    .choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .choice-name {
+      font-size: 1.03rem;
+      font-weight: 800;
+    }
+
+    .choice-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .choice-card.selected .choice-badge,
+    .subject-card.selected .choice-badge {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .choice-card.selected.lvl-easy .choice-badge {
+      background: var(--success);
+    }
+
+    .choice-card.selected.lvl-hard .choice-badge {
+      background: var(--purple);
+    }
+
+    .choice-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .route-preview-line {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .level-stats-pill {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    /* Custom Notebook Questions Drawer */
+    .custom-q-box {
+      margin-top: 16px;
+      background: var(--surface-soft);
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .custom-q-toggle {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .custom-q-toggle:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    textarea {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .btn-start-game {
+      width: 100%;
+      margin-top: 18px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 24px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3);
+      transition: transform 0.15s;
+    }
+
+    .btn-start-game:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Active Game Screen */
+    .game-screen {
+      display: none;
+    }
+
+    .game-screen.active {
+      display: block;
+    }
+
+    /* HUD Bar */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .hud-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .hud-value {
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .hud-coins {
+      background: var(--gold-light);
+      border-color: #fde68a;
+      color: var(--gold-dark);
+    }
+
+    .hud-streak {
+      background: var(--purple-light);
+      border-color: #ddd6fe;
+      color: var(--purple);
+    }
+
+    .hud-context {
+      background: var(--teal-light);
+      border-color: #99f6e4;
+      color: #0f766e;
+    }
+
+    /* Visual City Map Track */
+    .map-card {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      border: 2px solid #bae6fd;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .map-header h2 {
+      font-size: 1.12rem;
+      color: #0c4a6e;
+      font-weight: 800;
+    }
+
+    .city-progress-pill {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .route-track {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      align-items: center;
+      position: relative;
+      padding: 10px 4px;
+    }
+
+    @media (max-width: 860px) {
+      .route-track {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .route-track {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .city-node {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .city-node.visited {
+      background: var(--success-light);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .city-node.current {
+      background: #eff6ff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+      transform: scale(1.04);
+      z-index: 2;
+    }
+
+    .city-node.boss {
+      border-style: dashed;
+    }
+
+    .city-icon {
+      font-size: 1.35rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .city-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .city-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .city-node.current .city-status {
+      color: var(--primary);
+    }
+
+    .city-node.visited .city-status {
+      color: var(--success);
+    }
+
+    .road-bar-wrap {
+      margin-top: 12px;
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .road-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.35s ease;
+    }
+
+    /* Question Card */
+    .question-stage {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .q-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .q-category-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .q-step-badge {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1px solid #fde68a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .question-text {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    /* Lifelines Row */
+    .lifelines-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .lifeline-btn {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1.5px solid #fcd34d;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .lifeline-btn:hover:not(:disabled) {
+      background: #fef3c7;
+      transform: translateY(-1px);
+    }
+
+    .lifeline-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hint-banner {
+      display: none;
+      background: #fefce8;
+      border: 1.5px solid #fde047;
+      color: #854d0e;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .hint-banner.show {
+      display: block;
+    }
+
+    /* Answers Grid */
+    .answers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .answers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .answer-btn {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      text-align: right;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-btn.eliminated {
+      opacity: 0.25;
+      text-decoration: line-through;
+      pointer-events: none;
+    }
+
+    .answer-btn.correct {
+      background: var(--success-light);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .answer-btn.wrong {
+      background: var(--danger-light);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .ans-letter {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Feedback & Next Button */
+    .feedback-panel {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 13px;
+      border: 2px solid transparent;
+    }
+
+    .feedback-panel.show {
+      display: block;
+    }
+
+    .feedback-panel.ok {
+      background: var(--success-light);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .feedback-panel.err {
+      background: var(--danger-light);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .feedback-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .btn-next-step {
+      margin-top: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-next-step:hover {
+      background: var(--primary-hover);
+    }
+
+    /* End / Victory Screen */
+    .end-screen {
+      display: none;
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .end-screen.active {
+      display: block;
+    }
+
+    .end-trophy {
+      font-size: 3.4rem;
+      margin-bottom: 8px;
+    }
+
+    .summary-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      max-width: 680px;
+      margin: 18px auto;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    /* Hall of Fame */
+    .hall-section {
+      display: none;
+    }
+
+    .hall-section.open {
+      display: block;
+    }
+
+    .hall-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .hall-table th,
+    .hall-table td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: right;
+      font-size: 0.9rem;
+    }
+
+    .hall-table th {
+      background: var(--primary-light);
+      color: #1e3a8a;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 999;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="game-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🗺️ מסע הערים והכסף — משחק טריוויה</h1>
+        <p>בוחרים כיתה, מקצוע ורמה — עונים על שאלות וכובשים עיר אחרי עיר!</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill-badge">⚡ 100% אופליין</span>
+        <button type="button" class="btn-header secondary" id="toggleSoundBtn">🔊 צלילים: פעיל</button>
+        <button type="button" class="btn-header secondary" id="toggleHallBtn">🏆 היכל התהילה</button>
+        <button type="button" class="btn-header" id="downloadGameBtn">⬇️ הורד משחק למחשב</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hall of Fame Drawer -->
+    <section class="card hall-section" id="hallSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="color:#1e3a8a;">🏆 היכל התהילה — מסעות שהושלמו</h2>
+          <p style="font-size:0.88rem; color:var(--text-muted);">שיאי המטבעות, הכיתה, המקצוע והערים שכבשת במשחק</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="custom-q-toggle" id="clearHallBtn">🗑️ אפס שיאים</button>
+          <button type="button" class="custom-q-toggle" id="closeHallBtn">✕ סגור</button>
+        </div>
+      </div>
+      <div id="hallTableWrap"></div>
+    </section>
+
+    <!-- SETUP SCREEN -->
+    <section class="card" id="setupScreen">
+
+      <!-- Step 1: Grade Selection -->
+      <div class="step-block">
+        <div class="step-title"><span class="step-num">1</span> בחר/י כיתה בחטיבת הביניים:</div>
+        <div class="grade-grid" id="gradeSelector">
+          <div class="choice-card selected" data-grade="ז׳">
+            <div class="choice-top">
+              <span class="choice-name">🎒 כיתה ז׳</span>
+              <span class="choice-badge">✓ נבחר</span>
+            </div>
+            <p class="choice-desc">מותאם לחומר הלימוד של כיתה ז׳ ומושגי היסוד בחטיבה.</p>
+          </div>
+
+          <div class="choice-card" data-grade="ח׳">
+            <div class="choice-top">
+              <span class="choice-name">📘 כיתה ח׳</span>
+              <span class="choice-badge">בחר</span>
+            </div>
+            <p class="choice-desc">מותאם לחומר הלימוד של כיתה ח׳ — העמקה ויישום.</p>
+          </div>
+
+          <div class="choice-card" data-grade="ט׳">
+            <div class="choice-top">
+              <span class="choice-name">🎓 כיתה ט׳</span>
+              <span class="choice-badge">בחר</span>
+            </div>
+            <p class="choice-desc">מותאם לחומר של כיתה ט׳ והכנה ברמה גבוהה לתיכון.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Subject Selection -->
+      <div class="step-block">
+        <div class="step-title"><span class="step-num">2</span> בחר/י מקצוע לתרגול במסע:</div>
+        <div class="subject-grid" id="subjectSelector">
+          <div class="subject-card selected" data-subject="mix">
+            <div class="subject-main"><span class="subject-icon">🎯</span><span>מיקס כל המקצועות + ידע כללי</span></div>
+            <span class="choice-badge">✓ נבחר</span>
+          </div>
+          <div class="subject-card" data-subject="math">
+            <div class="subject-main"><span class="subject-icon">📐</span><span>מתמטיקה</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+          <div class="subject-card" data-subject="science">
+            <div class="subject-main"><span class="subject-icon">🔬</span><span>מדעים וטכנולוגיה</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+          <div class="subject-card" data-subject="history">
+            <div class="subject-main"><span class="subject-icon">🏛️</span><span>היסטוריה</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+          <div class="subject-card" data-subject="civics">
+            <div class="subject-main"><span class="subject-icon">⚖️</span><span>אזרחות</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+          <div class="subject-card" data-subject="hebrew">
+            <div class="subject-main"><span class="subject-icon">✍️</span><span>לשון והבעה</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+          <div class="subject-card" data-subject="english">
+            <div class="subject-main"><span class="subject-icon">🔤</span><span>אנגלית (English)</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+          <div class="subject-card" data-subject="geography">
+            <div class="subject-main"><span class="subject-icon">🌍</span><span>גאוגרפיה</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+          <div class="subject-card" data-subject="bible">
+            <div class="subject-main"><span class="subject-icon">📜</span><span>תנ״ך</span></div>
+            <span class="choice-badge">בחר</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Difficulty Level -->
+      <div class="step-block">
+        <div class="step-title"><span class="step-num">3</span> בחר/י רמת קושי:</div>
+        <div class="level-grid" id="levelSelector">
+          <div class="choice-card lvl-easy" data-level="easy">
+            <div class="choice-top">
+              <span class="choice-name">🟢 רמה 1: קלה (מתחילים)</span>
+              <span class="choice-badge">בחר</span>
+            </div>
+            <p class="choice-desc">שאלות יסוד ברורות לכניסה חלקה למשחק ולחיזוק הביטחון.</p>
+            <span class="level-stats-pill">❤️ 4 לבבות • 💰 +100₪ לשאלה</span>
+          </div>
+
+          <div class="choice-card selected" data-level="medium">
+            <div class="choice-top">
+              <span class="choice-name">🔵 רמה 2: בינונית (אתגר כיתתי)</span>
+              <span class="choice-badge">✓ נבחר</span>
+            </div>
+            <p class="choice-desc">שאלות חשיבה, ידע ויישום ברמת מבחן כיתתי רגיל.</p>
+            <span class="level-stats-pill">❤️ 3 לבבות • 💰 +200₪ לשאלה</span>
+          </div>
+
+          <div class="choice-card lvl-hard" data-level="hard">
+            <div class="choice-top">
+              <span class="choice-name">🟣 רמה 3: קשה (אלופי הערים)</span>
+              <span class="choice-badge">בחר</span>
+            </div>
+            <p class="choice-desc">שאלות מאתגרות ובונוס רצף כפול לצבירת הון מהירה!</p>
+            <span class="level-stats-pill">❤️ 3 לבבות • 💰 +350₪ + בונוס כפול</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Map Route -->
+      <div class="step-block">
+        <div class="step-title"><span class="step-num">4</span> בחר/י מסלול ערים למסע:</div>
+        <div class="route-grid" id="routeSelector">
+          <div class="choice-card selected" data-route="israel">
+            <div class="choice-top">
+              <span class="choice-name">🇮🇱 מסע ערי ישראל (מדרום לצפון)</span>
+              <span class="choice-badge">✓ נבחר</span>
+            </div>
+            <p class="choice-desc">מסע חוצה ישראל ב-8 תחנות מרכזיות מהים האדום ועד הגליל.</p>
+            <div class="route-preview-line">אילת ← באר שבע ← אשדוד ← תל אביב ← ירושלים ← נתניה ← חיפה ← צפת</div>
+          </div>
+
+          <div class="choice-card" data-route="world">
+            <div class="choice-top">
+              <span class="choice-name">🌍 מסע בירות העולם</span>
+              <span class="choice-badge">בחר</span>
+            </div>
+            <p class="choice-desc">טיסה מסביב לעולם דרך 8 ערים מפורסמות עד החזרה הביתה.</p>
+            <div class="route-preview-line">אתונה ← רומא ← פריז ← לונדון ← ניו יורק ← טוקיו ← סידני ← ירושלים</div>
+          </div>
+        </div>
+
+        <div class="custom-q-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:0.9rem; font-weight:700;">📓 רוצה לשלב שאלות אישיות מהמחברת למבחן? (אופציונלי)</span>
+            <button type="button" class="custom-q-toggle" id="toggleCustomQBtn">✍️ הוסף שאלות אישיות מהמחברת</button>
+          </div>
+          <div id="customQDrawer" style="display:none;">
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">
+              כתוב שורה לכל שאלה בפורמט: <code>שאלה | תשובה נכונה | הסחה 1 | הסחה 2 | הסחה 3</code>
+            </p>
+            <textarea id="customQInput" rows="4" placeholder="לדוגמה:&#10;מהי בירת צרפת? | פריז | רומא | מדריד | ברלין&#10;כמה הם 7 כפול 8? | 56 | 54 | 64 | 48"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-start-game" id="startGameBtn">🚀 צא לדרך! התחל מסע ערים</button>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section class="game-screen" id="gameScreen">
+      <!-- Top HUD -->
+      <div class="hud-bar">
+        <div class="hud-box hud-context">
+          <span class="hud-label">📚 כיתה ומקצוע</span>
+          <span class="hud-value" id="hudGradeSubject" style="font-size:0.92rem;">כיתה ז׳ • מיקס</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">🎯 רמת קושי</span>
+          <span class="hud-value" id="hudLevel" style="font-size:0.92rem;">בינונית</span>
+        </div>
+        <div class="hud-box hud-coins">
+          <span class="hud-label">💰 קופת המטבעות</span>
+          <span class="hud-value" id="hudCoins">100 ₪</span>
+        </div>
+        <div class="hud-box hud-streak">
+          <span class="hud-label">🔥 רצף</span>
+          <span class="hud-value" id="hudStreak">0 (x1)</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">❤️ חיים</span>
+          <span class="hud-value" id="hudLives">❤️❤️❤️</span>
+        </div>
+        <div class="hud-box" style="justify-content:center;">
+          <button type="button" class="custom-q-toggle" id="quitToMenuBtn">🏠 החלף כיתה / מקצוע</button>
+        </div>
+      </div>
+
+      <!-- Interactive City Map -->
+      <div class="map-card">
+        <div class="map-header">
+          <h2 id="mapRouteTitle">🇮🇱 מסע ערי ישראל — תחנה נוכחית: אילת</h2>
+          <span class="city-progress-pill" id="cityStepPill">עיר 1 מתוך 8 • שאלה 1/2 בעיר</span>
+        </div>
+        <div class="route-track" id="routeTrack"></div>
+        <div class="road-bar-wrap">
+          <div class="road-bar-fill" id="roadBarFill"></div>
+        </div>
+      </div>
+
+      <!-- Question Stage -->
+      <div class="question-stage" id="questionStage">
+        <div class="q-top-bar">
+          <span class="q-category-badge" id="qCategoryBadge">🎯 כיתה ז׳ • מיקס</span>
+          <span class="q-step-badge" id="qRewardBadge">פרס שאלה: +200 ₪</span>
+        </div>
+
+        <div class="question-text" id="questionText">טוען שאלה...</div>
+
+        <!-- Lifelines -->
+        <div class="lifelines-row">
+          <button type="button" class="lifeline-btn" id="life5050Btn">✂️ 50:50 (הסר 2 שגויות - 30₪)</button>
+          <button type="button" class="lifeline-btn" id="lifeHintBtn">💡 רמז מהמדריך (20₪)</button>
+          <button type="button" class="lifeline-btn" id="lifeSkipBtn">🔄 החלף שאלה (25₪)</button>
+        </div>
+
+        <div class="hint-banner" id="hintBanner"></div>
+
+        <!-- 4 Randomized Answers -->
+        <div class="answers-grid" id="answersGrid"></div>
+
+        <!-- Immediate Feedback -->
+        <div class="feedback-panel" id="feedbackPanel">
+          <div class="feedback-title" id="feedbackTitle"></div>
+          <p id="feedbackBody"></p>
+          <button type="button" class="btn-next-step" id="nextStepBtn">המשך לשאלה הבאה ⬅️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VICTORY / GAME OVER SCREEN -->
+    <section class="card end-screen" id="endScreen">
+      <div class="end-trophy" id="endIcon">🏆</div>
+      <h2 id="endTitle" style="font-size:1.7rem; color:#1e3a8a; margin-bottom:6px;">כל הכבוד! השלמת את כל מסע הערים!</h2>
+      <p id="endSubtitle" style="color:var(--text-muted); font-size:1rem;">הגעת ליעד הסופי עם קופת מטבעות מרשימה!</p>
+
+      <div class="summary-stats-grid" id="endStatsGrid"></div>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:18px;">
+        <button type="button" class="btn-start-game" id="playAgainBtn" style="max-width:260px; margin-top:0;">🔄 שחק שוב</button>
+        <button type="button" class="custom-q-toggle" id="backMenuFromEndBtn" style="padding:14px 20px; font-size:1rem;">⚙️ החלף מקצוע או כיתה</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toastMsg" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Capture pristine initial HTML for clean offline download */
+      let CLEAN_INITIAL_HTML = '';
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          CLEAN_INITIAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        } catch (e) {
+          CLEAN_INITIAL_HTML = '';
+        }
+      });
+
+      function storageGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function storageSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          /* Ignore restricted storage */
+        }
+      }
+
+      function showToast(text) {
+        const el = document.getElementById('toastMsg');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* Built-in Offline Web Audio Sound Effects */
+      let audioCtx = null;
+      function playTone(type) {
+        if (!gameState.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'correct') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            osc.frequency.setValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now);
+            osc.stop(now + 0.33);
+          } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.29);
+          } else if (type === 'city') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554.37, now + 0.09);
+            osc.frequency.setValueAtTime(659.25, now + 0.18);
+            osc.frequency.setValueAtTime(880, now + 0.27);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.46);
+          }
+        } catch (e) {
+          /* Ignore audio errors if blocked */
+        }
+      }
+
+      /* Routes Data */
+      const ROUTES = {
+        israel: {
+          title: '🇮🇱 מסע ערי ישראל',
+          cities: [
+            { name: 'אילת', icon: '🏖️' },
+            { name: 'באר שבע', icon: '🏜️' },
+            { name: 'אשדוד', icon: '⚓' },
+            { name: 'תל אביב', icon: '🏙️' },
+            { name: 'ירושלים', icon: '🕌' },
+            { name: 'נתניה', icon: '🌊' },
+            { name: 'חיפה', icon: '🚡' },
+            { name: 'צפת', icon: '⛰️' }
+          ]
+        },
+        world: {
+          title: '🌍 מסע בירות העולם',
+          cities: [
+            { name: 'אתונה', icon: '🏛️' },
+            { name: 'רומא', icon: '🍕' },
+            { name: 'פריז', icon: '🗼' },
+            { name: 'לונדון', icon: '🎡' },
+            { name: 'ניו יורק', icon: '🗽' },
+            { name: 'טוקיו', icon: '🗾' },
+            { name: 'סידני', icon: '🦘' },
+            { name: 'ירושלים', icon: '👑' }
+          ]
+        }
+      };
+
+      const SUBJECT_LABELS = {
+        mix: '🎯 מיקס כל המקצועות + ידע כללי',
+        math: '📐 מתמטיקה',
+        science: '🔬 מדעים וטכנולוגיה',
+        history: '🏛️ היסטוריה',
+        civics: '⚖️ אזרחות',
+        hebrew: '✍️ לשון והבעה',
+        english: '🔤 אנגלית (English)',
+        geography: '🌍 גאוגרפיה',
+        bible: '📜 תנ״ך'
+      };
+
+      const LEVEL_CONFIG = {
+        easy: { label: '🟢 רמה 1: קלה', lives: 4, reward: 100, streakBonus: 30 },
+        medium: { label: '🔵 רמה 2: בינונית', lives: 3, reward: 200, streakBonus: 60 },
+        hard: { label: '🟣 רמה 3: קשה', lives: 3, reward: 350, streakBonus: 140 }
+      };
+
+      /* Comprehensive Middle School Question Bank (Grades ז׳, ח׳, ט׳ across all 8 subjects) */
+      const STATIC_QUESTIONS = [
+        /* --- SCIENCE (מדעים וטכנולוגיה) --- */
+        { subject: 'science', grades: ['ז׳', 'ח׳'], level: 'easy', q: 'מהי יחידת המבנה והתפקוד הבסיסית ביותר של כל היצורים החיים?', a: 'התא', wrong: ['המולקולה', 'הרקמה', 'האיבר'], hint: 'כל צמח ובעל חיים בנוי ממיליונים כאלה.', exp: 'התא הוא יחידת החיים הבסיסית ביותר.' },
+        { subject: 'science', grades: ['ז׳'], level: 'easy', q: 'מהם שלושת מצבי הצבירה הנפוצים של חומר בטבע?', a: 'מוצק, נוזל וגז', wrong: ['חם, קר ופושר', 'קשה, רך וגמיש', 'מתכת, פלסטיק ועץ'], hint: 'לדוגמה: קרח, מים ואדי מים.', exp: 'שלושת מצבי הצבירה הנפוצים הם מוצק, נוזל וגז.' },
+        { subject: 'science', grades: ['ז׳', 'ח׳'], level: 'medium', q: 'איזה גז צמחים קולטים מהאוויר בתהליך הפוטוסינתזה?', a: 'פחמן דו-חמצני', wrong: ['חמצן', 'חנקן', 'מימן'], hint: 'הגז שאנו פולטים בנשימה.', exp: 'בפוטוסינתזה הצמח קולט פחמן דו-חמצני ומים ובעזרת אור השמש מייצר גלוקוז וחמצן.' },
+        { subject: 'science', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'איזה חלקיק באטום נושא מטען חשמלי שלילי?', a: 'אלקטרון', wrong: ['פרוטון', 'נויטרון', 'גרעין האטום'], hint: 'חלקיק הנע סביב גרעין האטום.', exp: 'האלקטרון נושא מטען שלילי, הפרוטון חיובי והנויטרון חסר מטען.' },
+        { subject: 'science', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'מה קורה למהירות של גוף כאשר שקול הכוחות הפועל עליו שווה לאפס?', a: 'הגוף מתמיד במצבו (מנוחה או תנועה במהירות קבועה)', wrong: ['הגוף מאיץ מיד', 'הגוף נעצר מיד', 'הגוף משנה כיוון'], hint: 'החוק הראשון של ניוטון.', exp: 'לפי חוק ההתמדה של ניוטון, כשאין כוח שקול המהירות אינה משתנה.' },
+        { subject: 'science', grades: ['ט׳'], level: 'hard', q: 'איזה סוג של תרכובת נוצר מתגובה כימית בין חומצה לבסיס?', a: 'מלח ומים', wrong: ['חמצן ומימן', 'פחמן דו-חמצני בלבד', 'מתכת טהורה'], hint: 'תהליך הנקרא "סתירה".', exp: 'בתגובת סתירה בין חומצה לבסיס מתקבלים מלח ומים.' },
+        { subject: 'science', grades: ['ח׳', 'ט׳'], level: 'hard', q: 'מהי הנוסחה לחישוב צפיפות של חומר?', a: 'מסה חלקי נפח (D = m / V)', wrong: ['מסה כפול נפח', 'נפח חלקי מסה', 'משקל כפול שטח'], hint: 'כמה גרם נכנסים בכל סמ״ק אחד.', exp: 'צפיפות מוגדרת כיחס שבין המסה לנפח: D = m / V.' },
+
+        /* --- HISTORY (היסטוריה) --- */
+        { subject: 'history', grades: ['ז׳'], level: 'easy', q: 'איזו עיר ביוון העתיקה נחשבת לערש הדמוקרטיה?', a: 'אתונה', wrong: ['ספרטה', 'רומא', 'אלכסנדריה'], hint: 'עיר הבירה של יוון כיום.', exp: 'באתונה העתיקה התפתחה הדמוקרטיה הישירה הראשונה.' },
+        { subject: 'history', grades: ['ז׳'], level: 'medium', q: 'מה הייתה חשיבותה של המצאת הדפוס על ידי יוהאן גוטנברג במאה ה-15?', a: 'הפצת ספרים וידע במהירות ובזול להמוני אנשים', wrong: ['המצאת המחשב הראשון', 'סלילת מסילות ברזל', 'גילוי יבשת אמריקה'], hint: 'לפני כן העתיקו ספרים ביד.', exp: 'דפוס גוטנברג חולל מהפכת מידע ואיפשר הפצת ידע רחבה.' },
+        { subject: 'history', grades: ['ח׳'], level: 'easy', q: 'איזו המצאה מרכזית הניעה את המהפכה התעשייתית?', a: 'מנוע הקיטור', wrong: ['האינטרנט', 'הטלפון הסלולרי', 'הלוויין'], hint: 'הניע רכבות, אוניות ומכונות במפעלים.', exp: 'שכלול מנוע הקיטור הביא למעבר מייצור ידני לייצור תעשייתי.' },
+        { subject: 'history', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'מי כינס את הקונגרס הציוני הראשון בבאזל בשנת 1897?', a: 'בנימין זאב הרצל', wrong: ['דוד בן-גוריון', 'חיים ויצמן', 'אליעזר בן-יהודה'], hint: 'חוזה המדינה, מחבר הספר "מדינת היהודים".', exp: 'הרצל כינס את הקונגרס הציוני הראשון בבאזל שבשווייץ.' },
+        { subject: 'history', grades: ['ט׳'], level: 'medium', q: 'מה הייתה "הצהרת בלפור" (נובמבר 1917)?', a: 'הכרזה בריטית התומכת בהקמת בית לאומי לעם היהודי בארץ ישראל', wrong: ['הסכם שלום עם מצרים', 'הכרזת העצמאות של ישראל', 'הסכם חלוקת אירופה'], hint: 'מכתב שכתב שר החוץ הבריטי ללורד רוטשילד.', exp: 'הצהרת בלפור הכירה בזכות העם היהודי לבית לאומי בא״י.' },
+        { subject: 'history', grades: ['ט׳'], level: 'hard', q: 'מה קבעה תוכנית החלוקה של האו״ם בכ״ט בנובמבר 1947?', a: 'סיום המנדט הבריטי והקמת שתי מדינות (יהודית וערבית) בארץ ישראל', wrong: ['המשך שלטון בריטניה לעוד 50 שנה', 'הקמת מדינה אחת תחת שלטון טורקי', 'סיפוח ארץ ישראל למצרים'], hint: 'החלטה 181 של עצרת האו״ם.', exp: 'החלטת כ״ט בנובמבר קבעה את סיום המנדט וחלוקת הארץ לשתי מדינות.' },
+
+        /* --- CIVICS (אזרחות) --- */
+        { subject: 'civics', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'easy', q: 'מהן שלוש הרשויות במדינה דמוקרטית?', a: 'המחוקקת, המבצעת והשופטת', wrong: ['העירונית, הארצית והעולמית', 'הצבאית, הכלכלית והחינוכית', 'הנשיאותית, המלכותית והדתית'], hint: 'עקרון הפרדת הרשויות.', exp: 'הרשויות הן הכנסת (מחוקקת), הממשלה (מבצעת) ובתי המשפט (שופטת).' },
+        { subject: 'civics', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'easy', q: 'איזה גוף משמש כרשות המחוקקת במדינת ישראל?', a: 'הכנסת', wrong: ['הממשלה', 'בית המשפט העליון', 'נשיא המדינה'], hint: 'מונה 120 חברים הנבחרים בבחירות.', exp: 'הכנסת היא בית הנבחרים והרשות המחוקקת של ישראל.' },
+        { subject: 'civics', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'מה משמעות העיקרון הדמוקרטי "שלטון החוק"?', a: 'כולם שווים בפני החוק וכפופים לו, כולל רשויות השלטון', wrong: ['רק האזרחים חייבים לציית לחוק', 'הממשלה יכולה לבטל כל חוק בכל רגע', 'אין צורך בבתי משפט'], hint: 'אין אדם שנמצא מעל החוק.', exp: 'שלטון החוק מחייב הן את האזרחים והן את השלטון.' },
+        { subject: 'civics', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'מהו עקרון "הפלורליזם" בדמוקרטיה?', a: 'הכרה בזכות קיומן של דעות, קבוצות ואורחות חיים מגוונים בחברה', wrong: ['איסור על קיום מפלגות שונות', 'חובה שכולם יחשבו אותו דבר', 'ביטול זכויות המיעוט'], hint: 'ריבוי דעות וקולות בחברה חופשית.', exp: 'פלורליזם פירושו מתן לגיטימציה למגוון דעות וזהויות בחברה.' },
+        { subject: 'civics', grades: ['ט׳'], level: 'hard', q: 'מה מייחד "חוקי יסוד" במדינת ישראל לעומת חוקים רגילים?', a: 'הם עוסקים במבנה המשטר ובזכויות אדם ומהווים פרקים בחוקה העתידית', wrong: ['הם תקפים רק לשנה אחת', 'הם נחקקים על ידי העיריות', 'אין להם כל תוקף משפטי'], hint: 'למשל: חוק יסוד כבוד האדם וחירותו.', exp: 'חוקי היסוד נהנים ממעמד חוקתי מיוחד וקובעים את יסודות המשטר.' },
+
+        /* --- HEBREW (לשון והבעה) --- */
+        { subject: 'hebrew', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'easy', q: 'מהו השורש של המילה "מִכְתָּב"?', a: 'כ-ת-ב', wrong: ['מ-כ-ת', 'ת-ב-מ', 'כ-ת-מ'], hint: 'אותיות היסוד הקשורות לפעולת הכתיבה.', exp: 'השורש של מכתב, כתב והכתיב הוא כ-ת-ב.' },
+        { subject: 'hebrew', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'easy', q: 'איך אומרים נכון בעברית תקנית?', a: 'שלושה ספרים (כי ספר הוא זכר)', wrong: ['שלוש ספרים', 'שלושת ספרים', 'שלושים ספרים'], hint: 'ספר אחד — זכר, ולכן המספר מקבל ה׳ בסופו.', exp: 'שם העצם "ספר" הוא זכר, ולכן אומרים "שלושה ספרים".' },
+        { subject: 'hebrew', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'באיזה בניין נמצא הפועל "הִתְלַבֵּשׁ"?', a: 'הִתְפַּעֵל', wrong: ['פָּעַל (קל)', 'הִפְעִיל', 'נִפְעַל'], hint: 'התחיליות "הת-" מצביעות על פעולה חוזרת.', exp: 'הפועל "הִתְלַבֵּשׁ" שייך לבניין הִתְפַּעֵל.' },
+        { subject: 'hebrew', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'איזו מילת קישור מבטאת קשר של סיבה ותוצאה?', a: 'משום ש... / לכן', wrong: ['אף על פי ש...', 'לעומת זאת', 'בנוסף לכך'], hint: 'מילה שמסבירה מדוע דבר מסוים קרה.', exp: 'מילים כמו "כי", "משום ש-" ו"לכן" מציינות סיבה ותוצאה.' },
+        { subject: 'hebrew', grades: ['ט׳'], level: 'hard', q: 'איזה סוג משפט הוא: "למרות שירד גשם חזק, יצאנו לטיול"?', a: 'משפט מורכב (פסוקית ויתור + איבר עיקרי)', wrong: ['משפט פשוט', 'משפט מחובר (איחוי)', 'משפט חסר נשוא'], hint: 'כולל מילת שעבוד ("למרות ש...") ופסוקית.', exp: 'משפט המכיל פסוקית משועבדת הוא משפט מורכב.' },
+
+        /* --- ENGLISH (אנגלית) --- */
+        { subject: 'english', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'easy', q: 'מה הפירוש של המילה באנגלית "Knowledge"?', a: 'ידע', wrong: ['מהירות', 'ספרייה', 'ניצחון'], hint: 'קשור לפועל To know (לדעת).', exp: 'Knowledge פירושו ידע.' },
+        { subject: 'english', grades: ['ז׳'], level: 'easy', q: 'איזה משפט באנגלית כתוב נכון בזמן Present Simple?', a: 'She plays tennis every Friday.', wrong: ['She play tennis every Friday.', 'She playing tennis every Friday.', 'She is play tennis every Friday.'], hint: 'בגוף שלישי יחיד (He/She/It) מוסיפים s לפועל.', exp: 'ב-Present Simple מוסיפים s לפועל עבור He/She/It.' },
+        { subject: 'english', grades: ['ז׳', 'ח׳'], level: 'medium', q: 'איזו מילה משלימה נכון: "Yesterday, we _____ to the museum."', a: 'went', wrong: ['go', 'going', 'goes'], hint: 'המילה Yesterday מציינת זמן עבר (Past Simple).', exp: 'צורת העבר של הפועל go היא went.' },
+        { subject: 'english', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'מהי צורת ההשוואה הנכונה (Comparative) של המילה "Fast"?', a: 'faster than', wrong: ['more fast than', 'fastest than', 'most fast'], hint: 'לתואר קצר מוסיפים er-.', exp: 'עבור תואר קצר מוסיפים er + than: faster than.' },
+        { subject: 'english', grades: ['ט׳'], level: 'hard', q: 'מהי צורת העבר (V2) של הפועל החריג "Bring"?', a: 'Brought', wrong: ['Bringed', 'Bought', 'Brang'], hint: 'שים לב לאות r — בניגוד ל-Buy שהופך ל-Bought.', exp: 'צורת העבר של Bring היא Brought.' },
+
+        /* --- GEOGRAPHY (גאוגרפיה) --- */
+        { subject: 'geography', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'easy', q: 'מהו הים הנמוך ביותר בעולם השוכן בישראל?', a: 'ים המלח', wrong: ['הכנרת', 'הים התיכון', 'ים סוף'], hint: 'נמצא בבקע הירדן.', exp: 'ים המלח הוא המקום היבשתי הנמוך ביותר בעולם.' },
+        { subject: 'geography', grades: ['ז׳', 'ח׳'], level: 'easy', q: 'מהו האקלים השורר ברוב חלקי הנגב ובאילת?', a: 'אקלים מדברי (צחיח)', wrong: ['אקלים טרופי גשום', 'אקלים קוטבי', 'אקלים ממוזג קר'], hint: 'מעט מאוד משקעים בשנה וטמפרטורות גבוהות בקיץ.', exp: 'הנגב והערבה מתאפיינים באקלים מדברי יבש.' },
+        { subject: 'geography', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'מה פירוש "קנה מידה 1:100,000" במפה?', a: 'כל 1 ס״מ במפה מייצג 100,000 ס״מ (1 ק״מ) במציאות', wrong: ['כל 1 מטר במפה הוא 100 מטר במציאות', 'המפה גדולה פי 100 מהמציאות', 'יש במפה 100 ערים'], hint: '100,000 סנטימטרים שווים לקילומטר אחד.', exp: 'בקנה מידה 1:100,000 כל סנטימטר במפה שווה לקילומטר אחד בשטח.' },
+        { subject: 'geography', grades: ['ח׳', 'ט׳'], level: 'hard', q: 'מהו תהליך "העיור" (אורבניזציה)?', a: 'מעבר אוכלוסייה מאזורים כפריים לערים וגידול אחוז התושבים בערים', wrong: ['נטיעת יערות חדשים מחוץ לעיר', 'נטישת הערים ומעבר לחקלאות', 'הקמת שמורות טבע בלבד'], hint: 'התפתחות הערים הגדולות בעולם.', exp: 'עיור הוא תהליך הגידול בשיעור האוכלוסייה המתגוררת ביישובים עירוניים.' },
+
+        /* --- BIBLE (תנ״ך) --- */
+        { subject: 'bible', grades: ['ז׳', 'ח׳'], level: 'easy', q: 'מי הנהיג את בני ישראל ביציאת מצרים ובמתן תורה בהר סיני?', a: 'משה רבנו', wrong: ['יהושע בן נון', 'דוד המלך', 'שמואל הנביא'], hint: 'גדל בארמון פרעה והוציא את העם ממצרים.', exp: 'משה רבנו הנהיג את בני ישראל במצרים ובמדבר.' },
+        { subject: 'bible', grades: ['ז׳'], level: 'medium', q: 'מי הכניס את בני ישראל לארץ כנען לאחר מות משה?', a: 'יהושע בן נון', wrong: ['אהרן הכהן', 'גדעון', 'שאול המלך'], hint: 'משרתו ותלמידו של משה, שעל שמו נקרא הספר הראשון בנביאים.', exp: 'יהושע בן נון הנהיג את העם בכניסה לארץ ישראל.' },
+        { subject: 'bible', grades: ['ח׳', 'ט׳'], level: 'medium', q: 'מי היה המלך הראשון שמלך על כל שבטי ישראל?', a: 'שאול המלך', wrong: ['דוד המלך', 'שלמה המלך', 'רחבעם'], hint: 'נמשח למלוכה על ידי שמואל הנביא.', exp: 'שאול בן קיש משבט בנימין היה המלך הראשון בישראל.' },
+        { subject: 'bible', grades: ['ט׳'], level: 'hard', q: 'מה היה תפקידם המרכזי של נביאי הכתב (כמו עמוס, ישעיהו וירמיהו)?', a: 'להוכיח את העם והשליטים על עוולות מוסריות וחברתיות ולקרוא לצדק', wrong: ['לגבות מיסים עבור המלך', 'לפקד על הצבא בקרב', 'לכתוב חוקים חדשים במקום התורה'], hint: 'ביקורת חברתית ומוסרית נוקבת בשם ה׳.', exp: 'נביאי ישראל קראו לצדק חברתי, מוסר ונאמנות לערכי התורה.' },
+
+        /* --- GENERAL TRIVIA (for Mix mode) --- */
+        { subject: 'general', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'easy', q: 'כמה יבשות יש בכדור הארץ (לפי החלוקה המקובלת)?', a: '7 יבשות', wrong: ['5 יבשות', '6 יבשות', '8 יבשות'], hint: 'אסיה, אפריקה, אירופה, אמריקה הצפונית, אמריקה הדרומית, אוסטרליה ואנטארקטיקה.', exp: 'קיימות 7 יבשות בכדור הארץ.' },
+        { subject: 'general', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'medium', q: 'איזו מדינה היא הגדולה ביותר בעולם מבחינת שטח?', a: 'רוסיה', wrong: ['קנדה', 'סין', 'ארצות הברית'], hint: 'משתרעת על פני מזרח אירופה וצפון אסיה.', exp: 'רוסיה היא המדינה בעלת השטח הגדול ביותר בעולם.' },
+        { subject: 'general', grades: ['ז׳', 'ח׳', 'ט׳'], level: 'hard', q: 'איזו עיר בעולם בנויה על שני יבשות (אירופה ואסיה)?', a: 'איסטנבול', wrong: ['קהיר', 'אתונה', 'מוסקבה'], hint: 'העיר הגדולה בטורקיה, החצויה על ידי מצר הבוספורוס.', exp: 'איסטנבול משתרעת משני צידי מצר הבוספורוס — באירופה ובאסיה.' }
+      ];
+
+      /* Dynamic Procedural Math Generator (adapts to Grade ז׳/ח׳/ט׳ and Difficulty!) */
+      function generateDynamicMathQuestion(grade, level) {
+        const variant = Math.floor(Math.random() * 4);
+
+        if (grade === 'ז׳') {
+          if (variant === 0) {
+            const m = level === 'easy' ? 2 : level === 'medium' ? 4 : 6;
+            const x = 3 + Math.floor(Math.random() * 7);
+            const c = 4 + Math.floor(Math.random() * 9);
+            const rhs = m * x + c;
+            return {
+              q: 'כיתה ז׳ — פתרו את המשוואה: ' + m + 'x + ' + c + ' = ' + rhs,
+              a: 'x = ' + x,
+              wrong: ['x = ' + (x + 2), 'x = ' + Math.max(1, x - 1), 'x = ' + (rhs - c)],
+              hint: 'חסרו ' + c + ' משני האגפים ואז חלקו ב-' + m + '.',
+              exp: m + 'x = ' + (rhs - c) + ', נחלק ב-' + m + ' ונקבל x = ' + x + '.'
+            };
+          }
+          if (variant === 1) {
+            const a1 = 35 + Math.floor(Math.random() * 45);
+            const a2 = 40 + Math.floor(Math.random() * 40);
+            const a3 = 180 - a1 - a2;
+            return {
+              q: 'כיתה ז׳ — במשולש נתונות שתי זוויות: ' + a1 + '° ו-' + a2 + '°. מה גודל הזווית השלישית?',
+              a: a3 + '°',
+              wrong: [(a3 + 10) + '°', (180 - a1) + '°', (a1 + a2) + '°'],
+              hint: 'סכום הזוויות במשולש הוא תמיד 180°.',
+              exp: '180° - (' + a1 + '° + ' + a2 + '°) = ' + a3 + '°.'
+            };
+          }
+          const a = 3 + Math.floor(Math.random() * 6);
+          const b = 4 + Math.floor(Math.random() * 7);
+          const c = 2 + Math.floor(Math.random() * 5);
+          const ans = a * (b + c);
+          return {
+            q: 'כיתה ז׳ — חשבו לפי חוק הפילוג וסדר פעולות: ' + a + ' · (' + b + ' + ' + c + ')',
+            a: String(ans),
+            wrong: [String(a * b + c), String(ans + a), String(a + b + c)],
+            hint: 'קודם מחברים בתוך הסוגריים, ורק אז כופלים ב-' + a + '.',
+            exp: b + ' + ' + c + ' = ' + (b + c) + ', כפול ' + a + ' שווה ' + ans + '.'
+          };
+        }
+
+        if (grade === 'ח׳') {
+          if (variant === 0) {
+            const m = (level === 'easy' ? 2 : 3) + Math.floor(Math.random() * 3);
+            const x = 2 + Math.floor(Math.random() * 6);
+            const b = -4 + Math.floor(Math.random() * 9);
+            const y = m * x + b;
+            return {
+              q: 'כיתה ח׳ (פונקציה קווית) — נתונה הפונקציה y = ' + m + 'x + (' + b + '). מהו ערך y כאשר x = ' + x + '?',
+              a: 'y = ' + y,
+              wrong: ['y = ' + (y + m), 'y = ' + (x + b), 'y = ' + (y - 2)],
+              hint: 'הציבו x = ' + x + ' במקום x בנוסחת הפונקציה.',
+              exp: 'y = ' + m + ' · ' + x + ' + (' + b + ') = ' + y + '.'
+            };
+          }
+          if (variant === 1) {
+            const pct = [15, 20, 25, 40][Math.floor(Math.random() * 4)];
+            const price = (3 + Math.floor(Math.random() * 6)) * 40;
+            const discount = (pct / 100) * price;
+            const finalPrice = price - discount;
+            return {
+              q: 'כיתה ח׳ (אחוזים) — מחיר תיק הוא ' + price + ' ₪. ניתנה הנחה של ' + pct + '%. מהו המחיר החדש?',
+              a: finalPrice + ' ₪',
+              wrong: [discount + ' ₪', (price + discount) + ' ₪', (finalPrice - 10) + ' ₪'],
+              hint: 'חשבו קודם כמה הם ' + pct + '% מתוך ' + price + ' והפחיתו מהמחיר.',
+              exp: 'ההנחה היא ' + discount + ' ₪, ולכן המחיר לאחר הנחה הוא ' + finalPrice + ' ₪.'
+            };
+          }
+          const m1 = 5 + Math.floor(Math.random() * 4);
+          const m2 = 2;
+          const x = 3 + Math.floor(Math.random() * 6);
+          const c = 6 + Math.floor(Math.random() * 7);
+          const rhs = (m1 - m2) * x + c;
+          return {
+            q: 'כיתה ח׳ — פתרו את המשוואה: ' + m1 + 'x - ' + c + ' = ' + m2 + 'x + ' + (rhs - c),
+            a: 'x = ' + x,
+            wrong: ['x = ' + (x + 1), 'x = ' + Math.max(1, x - 2), 'x = ' + (x + 3)],
+            hint: 'כנסו איברים עם x לאגף אחד ומספרים לאגף השני.',
+            exp: (m1 - m2) + 'x = ' + rhs + ', ולכן x = ' + x + '.'
+          };
+        }
+
+        /* Grade ט׳ */
+        if (variant === 0) {
+          const r1 = 2 + Math.floor(Math.random() * 5);
+          const r2 = r1 + 2;
+          const sum = r1 + r2;
+          const prod = r1 * r2;
+          return {
+            q: 'כיתה ט׳ (פירוק טרינום / משוואה ריבועית) — מהם הפתרונות של המשוואה: x² - ' + sum + 'x + ' + prod + ' = 0?',
+            a: 'x = ' + r1 + ' או x = ' + r2,
+            wrong: ['x = -' + r1 + ' או x = -' + r2, 'x = ' + sum + ' או x = 0', 'x = ' + prod + ' או x = 1'],
+            hint: 'חפשו שני מספרים שסכומם ' + sum + ' ומכפלתם ' + prod + '.',
+            exp: '(x - ' + r1 + ')(x - ' + r2 + ') = 0, ולכן x = ' + r1 + ' או x = ' + r2 + '.'
+          };
+        }
+        const triples = [
+          { a: 3, b: 4, c: 5 },
+          { a: 6, b: 8, c: 10 },
+          { a: 5, b: 12, c: 13 },
+          { a: 8, b: 15, c: 17 }
+        ];
+        const t = triples[Math.floor(Math.random() * triples.length)];
+        return {
+          q: 'כיתה ט׳ (משפט פיתגורס) — במשולש ישר-זווית אורכי הניצבים הם ' + t.a + ' ס״מ ו-' + t.b + ' ס״מ. מה אורך היתר?',
+          a: t.c + ' ס״מ',
+          wrong: [(t.a + t.b) + ' ס״מ', (t.c + 2) + ' ס״מ', (t.b + 1) + ' ס״מ'],
+          hint: 'לפי משפט פיתגורס: a² + b² = c².',
+          exp: t.a + '² + ' + t.b + '² = ' + (t.a * t.a) + ' + ' + (t.b * t.b) + ' = ' + (t.c * t.c) + ', והשורש הוא ' + t.c + '.'
+        };
+      }
+
+      /* Fisher-Yates Shuffle (ensures correct answer position is completely unpredictable) */
+      function shuffleOptions(correctAns, wrongList) {
+        const items = [{ text: correctAns, isCorrect: true }];
+        wrongList.slice(0, 3).forEach(function (w) {
+          items.push({ text: w, isCorrect: false });
+        });
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = items[i];
+          items[i] = items[j];
+          items[j] = tmp;
+        }
+        return {
+          options: items.map(function (x) { return x.text; }),
+          correctIndex: items.findIndex(function (x) { return x.isCorrect; })
+        };
+      }
+
+      /* Game State */
+      const gameState = {
+        gradeKey: 'ז׳',
+        subjectKey: 'mix',
+        levelKey: 'medium',
+        routeKey: 'israel',
+        soundEnabled: true,
+        coins: 100,
+        lives: 3,
+        maxLives: 3,
+        streak: 0,
+        bestStreak: 0,
+        cityIndex: 0,
+        questionInCity: 1,
+        questionsPerCity: 2,
+        totalAnswered: 0,
+        totalCorrect: 0,
+        usedQuestions: new Set(),
+        currentQuestion: null,
+        answeredCurrent: false,
+        customQuestions: [],
+        hallOfFame: JSON.parse(storageGet('cityTrivia_hall_v2', '[]'))
+      };
+
+      /* Setup UI Interactions */
+      document.querySelectorAll('#gradeSelector .choice-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('#gradeSelector .choice-card').forEach(function (c) {
+            c.classList.remove('selected');
+            c.querySelector('.choice-badge').textContent = 'בחר';
+          });
+          this.classList.add('selected');
+          this.querySelector('.choice-badge').textContent = '✓ נבחר';
+          gameState.gradeKey = this.dataset.grade;
+        });
+      });
+
+      document.querySelectorAll('#subjectSelector .subject-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('#subjectSelector .subject-card').forEach(function (c) {
+            c.classList.remove('selected');
+            c.querySelector('.choice-badge').textContent = 'בחר';
+          });
+          this.classList.add('selected');
+          this.querySelector('.choice-badge').textContent = '✓ נבחר';
+          gameState.subjectKey = this.dataset.subject;
+        });
+      });
+
+      document.querySelectorAll('#levelSelector .choice-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('#levelSelector .choice-card').forEach(function (c) {
+            c.classList.remove('selected');
+            c.querySelector('.choice-badge').textContent = 'בחר';
+          });
+          this.classList.add('selected');
+          this.querySelector('.choice-badge').textContent = '✓ נבחר';
+          gameState.levelKey = this.dataset.level;
+        });
+      });
+
+      document.querySelectorAll('#routeSelector .choice-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('#routeSelector .choice-card').forEach(function (c) {
+            c.classList.remove('selected');
+            c.querySelector('.choice-badge').textContent = 'בחר';
+          });
+          this.classList.add('selected');
+          this.querySelector('.choice-badge').textContent = '✓ נבחר';
+          gameState.routeKey = this.dataset.route;
+        });
+      });
+
+      document.getElementById('toggleSoundBtn').addEventListener('click', function () {
+        gameState.soundEnabled = !gameState.soundEnabled;
+        this.textContent = gameState.soundEnabled ? '🔊 צלילים: פעיל' : '🔇 צלילים: מושתק';
+      });
+
+      document.getElementById('toggleCustomQBtn').addEventListener('click', function () {
+        const drawer = document.getElementById('customQDrawer');
+        drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+      });
+
+      function parseCustomQuestions() {
+        const raw = document.getElementById('customQInput').value.trim();
+        if (!raw) return [];
+        const lines = raw.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+        const parsed = [];
+        lines.forEach(function (line) {
+          const parts = line.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
+          if (parts.length >= 2) {
+            const wrong = parts.slice(2, 5);
+            while (wrong.length < 3) {
+              wrong.push('אפשרות חלופית ' + (wrong.length + 1));
+            }
+            parsed.push({
+              subject: 'custom',
+              q: parts[0],
+              a: parts[1],
+              wrong: wrong,
+              hint: 'שאלה שהוספת מתוך המחברת האישית שלך.',
+              exp: 'התשובה הנכונה שהזנת היא: ' + parts[1]
+            });
+          }
+        });
+        return parsed;
+      }
+
+      /* Pick Next Question tailored to Grade + Subject + Level */
+      function pickNextQuestion() {
+        if (gameState.customQuestions.length > 0 && Math.random() < 0.45) {
+          const unusedCustom = gameState.customQuestions.filter(function (cq) {
+            return !gameState.usedQuestions.has(cq.q);
+          });
+          if (unusedCustom.length > 0) {
+            const chosenC = unusedCustom[Math.floor(Math.random() * unusedCustom.length)];
+            gameState.usedQuestions.add(chosenC.q);
+            return buildRenderableQuestion(chosenC, '📓 שאלה מהמחברת • כיתה ' + gameState.gradeKey);
+          }
+        }
+
+        const allSubjects = ['math', 'science', 'history', 'civics', 'hebrew', 'english', 'geography', 'bible', 'general'];
+        const chosenSubject = gameState.subjectKey === 'mix'
+          ? allSubjects[Math.floor(Math.random() * allSubjects.length)]
+          : gameState.subjectKey;
+
+        if (chosenSubject === 'math') {
+          const mathQ = generateDynamicMathQuestion(gameState.gradeKey, gameState.levelKey);
+          return buildRenderableQuestion(mathQ, '📐 מתמטיקה • כיתה ' + gameState.gradeKey);
+        }
+
+        /* 1. Exact match: Subject + Grade + Level */
+        let pool = STATIC_QUESTIONS.filter(function (item) {
+          return item.subject === chosenSubject &&
+            item.grades.indexOf(gameState.gradeKey) !== -1 &&
+            item.level === gameState.levelKey &&
+            !gameState.usedQuestions.has(item.q);
+        });
+
+        /* 2. Match Subject + Grade (any level) */
+        if (pool.length === 0) {
+          pool = STATIC_QUESTIONS.filter(function (item) {
+            return item.subject === chosenSubject &&
+              item.grades.indexOf(gameState.gradeKey) !== -1 &&
+              !gameState.usedQuestions.has(item.q);
+          });
+        }
+
+        /* 3. Match Subject (any grade) */
+        if (pool.length === 0) {
+          pool = STATIC_QUESTIONS.filter(function (item) {
+            return item.subject === chosenSubject && !gameState.usedQuestions.has(item.q);
+          });
+        }
+
+        /* 4. Reset used questions for that subject if exhausted */
+        if (pool.length === 0) {
+          gameState.usedQuestions.clear();
+          pool = STATIC_QUESTIONS.filter(function (item) {
+            return item.subject === chosenSubject;
+          });
+        }
+
+        const rawQ = pool[Math.floor(Math.random() * pool.length)];
+        gameState.usedQuestions.add(rawQ.q);
+
+        const subjLabel = SUBJECT_LABELS[rawQ.subject] || '🎯 טריוויה';
+        return buildRenderableQuestion(rawQ, subjLabel + ' • כיתה ' + gameState.gradeKey);
+      }
+
+      function buildRenderableQuestion(rawQ, badgeLabel) {
+        const shuffled = shuffleOptions(rawQ.a, rawQ.wrong);
+        return {
+          badge: badgeLabel,
+          q: rawQ.q,
+          options: shuffled.options,
+          correctIndex: shuffled.correctIndex,
+          hint: rawQ.hint,
+          exp: rawQ.exp
+        };
+      }
+
+      /* Render Map & HUD */
+      function updateHudAndMap() {
+        const route = ROUTES[gameState.routeKey];
+        const cfg = LEVEL_CONFIG[gameState.levelKey];
+        const currentCity = route.cities[gameState.cityIndex];
+        const isFinalCity = gameState.cityIndex === route.cities.length - 1;
+        const reqQ = isFinalCity ? 1 : gameState.questionsPerCity;
+
+        const shortSubj = (SUBJECT_LABELS[gameState.subjectKey] || '').replace(/^[^\s]+\s/, '');
+        document.getElementById('hudGradeSubject').textContent = 'כיתה ' + gameState.gradeKey + ' • ' + shortSubj;
+        document.getElementById('hudLevel').textContent = cfg.label;
+        document.getElementById('hudCoins').textContent = gameState.coins + ' ₪';
+        const mult = gameState.streak >= 4 ? 'x3' : gameState.streak >= 2 ? 'x2' : 'x1';
+        document.getElementById('hudStreak').textContent = gameState.streak + ' (' + mult + ')';
+        document.getElementById('hudLives').textContent = gameState.lives > 0 ? '❤️'.repeat(gameState.lives) : '💔';
+
+        document.getElementById('mapRouteTitle').textContent = route.title + ' — תחנה נוכחית: ' + currentCity.name;
+        document.getElementById('cityStepPill').textContent =
+          'עיר ' + (gameState.cityIndex + 1) + ' מתוך ' + route.cities.length +
+          (isFinalCity ? ' • 👑 שאלת הגמר!' : ' • שאלה ' + gameState.questionInCity + '/' + reqQ + ' בעיר');
+
+        const track = document.getElementById('routeTrack');
+        track.innerHTML = route.cities.map(function (c, idx) {
+          let cls = 'city-node';
+          let statusTxt = 'נעול 🔒';
+          let icon = c.icon;
+          if (idx < gameState.cityIndex) {
+            cls += ' visited';
+            statusTxt = 'הושלם ✅';
+          } else if (idx === gameState.cityIndex) {
+            cls += ' current';
+            statusTxt = 'אתה כאן 🚗';
+            icon = '🚗';
+          } else if (idx === route.cities.length - 1) {
+            cls += ' boss';
+            statusTxt = 'היעד הסופי 👑';
+          }
+          return (
+            '<div class="' + cls + '">' +
+              '<span class="city-icon">' + icon + '</span>' +
+              '<span class="city-name">' + escapeHtml(c.name) + '</span>' +
+              '<span class="city-status">' + statusTxt + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        const totalSteps = (route.cities.length - 1) * 2 + 1;
+        const completedSteps = gameState.cityIndex * 2 + (gameState.questionInCity - 1);
+        const pct = Math.min(100, Math.round((completedSteps / totalSteps) * 100));
+        document.getElementById('roadBarFill').style.width = pct + '%';
+
+        /* Lifelines availability (30₪, 20₪, 25₪) */
+        document.getElementById('life5050Btn').disabled = gameState.coins < 30 || gameState.answeredCurrent;
+        document.getElementById('lifeHintBtn').disabled = gameState.coins < 20 || gameState.answeredCurrent;
+        document.getElementById('lifeSkipBtn').disabled = gameState.coins < 25 || gameState.answeredCurrent;
+      }
+
+      function renderQuestionStage() {
+        gameState.answeredCurrent = false;
+        const qObj = pickNextQuestion();
+        gameState.currentQuestion = qObj;
+
+        const cfg = LEVEL_CONFIG[gameState.levelKey];
+        const mult = gameState.streak >= 4 ? 3 : gameState.streak >= 2 ? 2 : 1;
+        const potentialReward = cfg.reward + (mult > 1 ? cfg.streakBonus * (mult - 1) : 0);
+
+        document.getElementById('qCategoryBadge').textContent = qObj.badge;
+        document.getElementById('qRewardBadge').textContent = 'פרס שאלה: +' + potentialReward + ' ₪';
+        document.getElementById('questionText').textContent = qObj.q;
+
+        const hintBanner = document.getElementById('hintBanner');
+        hintBanner.classList.remove('show');
+        hintBanner.textContent = '';
+
+        const fbPanel = document.getElementById('feedbackPanel');
+        fbPanel.className = 'feedback-panel';
+
+        const letters = ['א׳', 'ב׳', 'ג׳', 'ד׳'];
+        const grid = document.getElementById('answersGrid');
+        grid.innerHTML = qObj.options.map(function (optText, idx) {
+          return (
+            '<button type="button" class="answer-btn" data-idx="' + idx + '">' +
+              '<span class="ans-letter">' + letters[idx] + '</span>' +
+              '<span>' + escapeHtml(optText) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('.answer-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (gameState.answeredCurrent) return;
+            handleAnswerClick(parseInt(this.dataset.idx, 10));
+          });
+        });
+
+        updateHudAndMap();
+      }
+
+      function handleAnswerClick(chosenIdx) {
+        gameState.answeredCurrent = true;
+        gameState.totalAnswered++;
+
+        const qObj = gameState.currentQuestion;
+        const isCorrect = chosenIdx === qObj.correctIndex;
+        const cfg = LEVEL_CONFIG[gameState.levelKey];
+
+        const buttons = document.querySelectorAll('#answersGrid .answer-btn');
+        buttons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          if (idx === qObj.correctIndex) {
+            btn.classList.add('correct');
+          } else if (idx === chosenIdx && !isCorrect) {
+            btn.classList.add('wrong');
+          }
+        });
+
+        const fbPanel = document.getElementById('feedbackPanel');
+        const fbTitle = document.getElementById('feedbackTitle');
+        const fbBody = document.getElementById('feedbackBody');
+        const nextBtn = document.getElementById('nextStepBtn');
+
+        const route = ROUTES[gameState.routeKey];
+        const isFinalCity = gameState.cityIndex === route.cities.length - 1;
+        const reqQ = isFinalCity ? 1 : gameState.questionsPerCity;
+
+        if (isCorrect) {
+          playTone('correct');
+          gameState.totalCorrect++;
+          gameState.streak++;
+          if (gameState.streak > gameState.bestStreak) {
+            gameState.bestStreak = gameState.streak;
+          }
+          const mult = gameState.streak >= 4 ? 3 : gameState.streak >= 2 ? 2 : 1;
+          const earned = cfg.reward + (mult > 1 ? cfg.streakBonus * (mult - 1) : 0);
+          gameState.coins += earned;
+
+          fbPanel.className = 'feedback-panel show ok';
+          fbTitle.textContent = '✅ תשובה נכונה! הרווחת +' + earned + ' ₪' + (mult > 1 ? ' (בונוס רצף ' + mult + 'x!)' : '');
+          fbBody.textContent = qObj.exp;
+
+          if (isFinalCity) {
+            nextBtn.textContent = '🏆 סיים מסע וקבל גביע!';
+          } else if (gameState.questionInCity >= reqQ) {
+            const nextCityName = route.cities[gameState.cityIndex + 1].name;
+            nextBtn.textContent = 'המשך לעיר הבאה 🚗 (' + nextCityName + ')';
+          } else {
+            nextBtn.textContent = 'השאלה הבאה ⬅️';
+          }
+        } else {
+          playTone('wrong');
+          gameState.streak = 0;
+          gameState.lives--;
+
+          fbPanel.className = 'feedback-panel show err';
+          fbTitle.textContent = '❌ אופס, טעות! התשובה הנכונה היא: ' + qObj.options[qObj.correctIndex];
+          fbBody.textContent = qObj.exp;
+
+          if (gameState.lives <= 0) {
+            nextBtn.textContent = '📊 הצג סיכום מסע';
+          } else {
+            nextBtn.textContent = '🔁 נסה שאלה נוספת בעיר ⬅️';
+          }
+        }
+
+        updateHudAndMap();
+      }
+
+      document.getElementById('nextStepBtn').addEventListener('click', function () {
+        if (gameState.lives <= 0) {
+          finishGame(false);
+          return;
+        }
+
+        const route = ROUTES[gameState.routeKey];
+        const isFinalCity = gameState.cityIndex === route.cities.length - 1;
+        const reqQ = isFinalCity ? 1 : gameState.questionsPerCity;
+
+        const lastWasCorrect = document.getElementById('feedbackPanel').classList.contains('ok');
+
+        if (lastWasCorrect) {
+          if (isFinalCity) {
+            playTone('city');
+            finishGame(true);
+            return;
+          }
+          if (gameState.questionInCity >= reqQ) {
+            gameState.cityIndex++;
+            gameState.questionInCity = 1;
+            playTone('city');
+            showToast('🚗 הגעת לעיר ' + route.cities[gameState.cityIndex].name + '!');
+          } else {
+            gameState.questionInCity++;
+          }
+        }
+
+        renderQuestionStage();
+      });
+
+      /* Lifelines (30₪, 20₪, 25₪) */
+      document.getElementById('life5050Btn').addEventListener('click', function () {
+        if (gameState.coins < 30 || gameState.answeredCurrent) return;
+        gameState.coins -= 30;
+        const qObj = gameState.currentQuestion;
+        const buttons = Array.prototype.slice.call(document.querySelectorAll('#answersGrid .answer-btn'));
+        const wrongIndices = [0, 1, 2, 3].filter(function (i) { return i !== qObj.correctIndex; });
+        for (let i = wrongIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = wrongIndices[i];
+          wrongIndices[i] = wrongIndices[j];
+          wrongIndices[j] = tmp;
+        }
+        wrongIndices.slice(0, 2).forEach(function (idx) {
+          buttons[idx].classList.add('eliminated');
+        });
+        this.disabled = true;
+        updateHudAndMap();
+        showToast('✂️ הוסרו 2 תשובות שגויות!');
+      });
+
+      document.getElementById('lifeHintBtn').addEventListener('click', function () {
+        if (gameState.coins < 20 || gameState.answeredCurrent) return;
+        gameState.coins -= 20;
+        const banner = document.getElementById('hintBanner');
+        banner.textContent = '💡 רמז מהמדריך: ' + gameState.currentQuestion.hint;
+        banner.classList.add('show');
+        this.disabled = true;
+        updateHudAndMap();
+      });
+
+      document.getElementById('lifeSkipBtn').addEventListener('click', function () {
+        if (gameState.coins < 25 || gameState.answeredCurrent) return;
+        gameState.coins -= 25;
+        showToast('🔄 השאלה הוחלפה בשאלה חדשה!');
+        renderQuestionStage();
+      });
+
+      /* Start & End Game */
+      function startGame() {
+        const cfg = LEVEL_CONFIG[gameState.levelKey];
+        gameState.coins = 100;
+        gameState.lives = cfg.lives;
+        gameState.maxLives = cfg.lives;
+        gameState.streak = 0;
+        gameState.bestStreak = 0;
+        gameState.cityIndex = 0;
+        gameState.questionInCity = 1;
+        gameState.totalAnswered = 0;
+        gameState.totalCorrect = 0;
+        gameState.usedQuestions.clear();
+        gameState.customQuestions = parseCustomQuestions();
+
+        document.getElementById('setupScreen').style.display = 'none';
+        document.getElementById('endScreen').classList.remove('active');
+        document.getElementById('gameScreen').classList.add('active');
+
+        renderQuestionStage();
+      }
+
+      function finishGame(isVictory) {
+        document.getElementById('gameScreen').classList.remove('active');
+        const endScreen = document.getElementById('endScreen');
+        endScreen.classList.add('active');
+
+        const route = ROUTES[gameState.routeKey];
+        const cfg = LEVEL_CONFIG[gameState.levelKey];
+        const accuracy = gameState.totalAnswered > 0
+          ? Math.round((gameState.totalCorrect / gameState.totalAnswered) * 100)
+          : 0;
+        const citiesReached = isVictory ? route.cities.length : gameState.cityIndex + 1;
+
+        document.getElementById('endIcon').textContent = isVictory ? '🏆' : '🧭';
+        document.getElementById('endTitle').textContent = isVictory
+          ? 'ניצחון ענק! כבשת את כל 8 הערים במסלול!'
+          : 'המסע נעצר בעיר ' + route.cities[gameState.cityIndex].name;
+        document.getElementById('endSubtitle').textContent = isVictory
+          ? 'כל הכבוד! שלטת בחומר של כיתה ' + gameState.gradeKey + ' והגעת ליעד הסופי!'
+          : 'לא נורא — אפשר לצאת מיד למסע חדש ולשבור את השיא!';
+
+        document.getElementById('endStatsGrid').innerHTML =
+          '<div class="stat-box"><span>💰 סה״כ מטבעות</span><strong>' + gameState.coins + ' ₪</strong></div>' +
+          '<div class="stat-box"><span>🏙️ ערים שהושגו</span><strong>' + citiesReached + ' / ' + route.cities.length + '</strong></div>' +
+          '<div class="stat-box"><span>🎯 אחוז דיוק</span><strong>' + accuracy + '%</strong></div>' +
+          '<div class="stat-box"><span>🔥 רצף שיא</span><strong>' + gameState.bestStreak + '</strong></div>';
+
+        gameState.hallOfFame.unshift({
+          date: new Date().toLocaleDateString('he-IL'),
+          grade: 'כיתה ' + gameState.gradeKey,
+          subject: SUBJECT_LABELS[gameState.subjectKey] || gameState.subjectKey,
+          route: route.title,
+          level: cfg.label,
+          coins: gameState.coins + ' ₪',
+          status: isVictory ? 'ניצחון 🏆' : 'הושלם חלקית'
+        });
+        storageSet('cityTrivia_hall_v2', JSON.stringify(gameState.hallOfFame.slice(0, 20)));
+      }
+
+      document.getElementById('startGameBtn').addEventListener('click', startGame);
+      document.getElementById('playAgainBtn').addEventListener('click', startGame);
+
+      function backToMenu() {
+        document.getElementById('gameScreen').classList.remove('active');
+        document.getElementById('endScreen').classList.remove('active');
+        document.getElementById('setupScreen').style.display = 'block';
+      }
+
+      document.getElementById('quitToMenuBtn').addEventListener('click', backToMenu);
+      document.getElementById('backMenuFromEndBtn').addEventListener('click', backToMenu);
+
+      /* Hall of Fame */
+      function renderHallOfFame() {
+        const wrap = document.getElementById('hallTableWrap');
+        if (!gameState.hallOfFame.length) {
+          wrap.innerHTML = '<p style="margin-top:10px; color:var(--text-muted);">עדיין אין משחקים שמורים. התחל מסע ערים כדי להופיע בהיכל התהילה!</p>';
+          return;
+        }
+        wrap.innerHTML =
+          '<table class="hall-table">' +
+            '<thead><tr><th>תאריך</th><th>כיתה</th><th>מקצוע</th><th>מסלול</th><th>רמה</th><th>מטבעות</th><th>תוצאה</th></tr></thead>' +
+            '<tbody>' +
+              gameState.hallOfFame.map(function (row) {
+                return (
+                  '<tr>' +
+                    '<td>' + escapeHtml(row.date) + '</td>' +
+                    '<td>' + escapeHtml(row.grade || '-') + '</td>' +
+                    '<td>' + escapeHtml(row.subject || '-') + '</td>' +
+                    '<td>' + escapeHtml(row.route) + '</td>' +
+                    '<td>' + escapeHtml(row.level) + '</td>' +
+                    '<td><strong>' + escapeHtml(row.coins) + '</strong></td>' +
+                    '<td>' + escapeHtml(row.status) + '</td>' +
+                  '</tr>'
+                );
+              }).join('') +
+            '</tbody>' +
+          '</table>';
+      }
+
+      document.getElementById('toggleHallBtn').addEventListener('click', function () {
+        const sec = document.getElementById('hallSection');
+        sec.classList.toggle('open');
+        if (sec.classList.contains('open')) renderHallOfFame();
+      });
+
+      document.getElementById('closeHallBtn').addEventListener('click', function () {
+        document.getElementById('hallSection').classList.remove('open');
+      });
+
+      document.getElementById('clearHallBtn').addEventListener('click', function () {
+        gameState.hallOfFame = [];
+        storageSet('cityTrivia_hall_v2', '[]');
+        renderHallOfFame();
+        showToast('השיאים אופסו.');
+      });
+
+      /* Download Standalone HTML File */
+      document.getElementById('downloadGameBtn').addEventListener('click', function () {
+        const docHtml = CLEAN_INITIAL_HTML || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'city_trivia_journey.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        showToast('המשחק city_trivia_journey.html ירד למחשב!');
+      });
+    })();
+  </script>
+</body>
+</html>
