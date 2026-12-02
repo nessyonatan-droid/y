@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNzE4MDEzNzQyMzI4ODM3ODg4MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzA4MWNlY2Y4MmNmYTMwMmFfY2l0eV90cml2aWFfam91cm5leS5odG1sLTIyOCJ9LCJleHAiOjE3OTYyNDQwNzksImlhdCI6MTc5NjI0MDQ3OSwiYWxnIjoiUlMyNTYifQ.CByEUZGqB_gBE0-Xi9lTvP1cZBsTl9USdBTJM50IUis5_q1YlIFw5rRxBatDbShj7hdTTSduBcY-jMEi5U1hiGyogxQkgnzleGh73hPp7iS53gnNgCyguz7Jz-M-LelB2s4Y8kBy8UysBNZF2QnIy3MNLi2BirMPZc2MlnoBhSMSdq2yLzbJu81skyGDub68p14DJHaC7Sq-29_NzhNQcKxuecSgM20gcbYPlXhqv7IafnR_WJkjp_8TX5KTt-C63riZL_R9aHwJb6qLnsrgHw99qf7-LlhQclFLb5y9eJe6y_dFKCz3Fb3weQuqsY4b4tcNRywhvXJkKFTgnbXh3w","c_081cecf82cfa302a_city_trivia_journey.html-228")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מסע הערים והכסף — טריוויה לכיתות ז׳–ט׳</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS: Navy Blue, Sky Blue, Indigo & Warm Gold (RTL Offline)
+       ========================================================================== */
+    :root {
+      --bg-1: #091326;
+      --bg-2: #112240;
+      --card: #122546;
+      --card-2: #19315a;
+      --border: rgba(56, 189, 248, 0.28);
+      --border-strong: rgba(56, 189, 248, 0.72);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --sky: #38bdf8;
+      --indigo: #6366f1;
+      --gold: #fbbf24;
+      --gold-deep: #d97706;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --shadow: 0 18px 42px rgba(2, 8, 23, 0.52);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Heebo", sans-serif;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(circle at 86% 12%, rgba(99, 102, 241, 0.22), transparent 46%),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 16px 12px 54px;
+    }
+
+    /* ==========================================================================
+       TOP BAR & HUD
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(25, 49, 90, 0.95), rgba(15, 31, 61, 0.96));
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(251, 191, 36, 0.28));
+      border: 1.5px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(9, 19, 38, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .pill.gold {
+      border-color: rgba(251, 191, 36, 0.72);
+      color: #fde68a;
+      background: linear-gradient(135deg, rgba(120, 53, 15, 0.42), rgba(9, 19, 38, 0.9));
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, #1e3d73, #14294f);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--sky);
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(125, 211, 252, 0.8);
+      color: #ffffff;
+      font-size: 1rem;
+      padding: 11px 22px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      border-color: #fef08a;
+      color: #091326;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       CARDS & GRIDS
+       ========================================================================== */
+    .card {
+      background: linear-gradient(180deg, rgba(18, 37, 70, 0.95), rgba(12, 25, 48, 0.96));
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.06rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-subjects {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .country-card {
+      background: linear-gradient(180deg, rgba(25, 49, 90, 0.92), rgba(13, 27, 53, 0.96));
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .choice-card {
+      text-align: right;
+      background: linear-gradient(180deg, rgba(25, 49, 90, 0.9), rgba(16, 33, 62, 0.94));
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .choice-card:hover {
+      border-color: var(--sky);
+      transform: translateY(-1px);
+    }
+
+    .choice-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, rgba(31, 63, 117, 0.98), rgba(120, 53, 15, 0.45));
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
+    }
+
+    .choice-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .choice-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #e0f2fe;
+      font-weight: 700;
+    }
+
+    .custom-subject-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(9, 19, 38, 0.78);
+      border: 1px dashed rgba(56, 189, 248, 0.5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .custom-subject-box input {
+      flex: 1 1 220px;
+      background: rgba(18, 37, 70, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .custom-subject-box input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* ==========================================================================
+       QUIZ-SHOW HEX / ANGLED BADGES & OPTION BUTTONS
+       ========================================================================== */
+    .gold-prize-ribbon {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 170px;
+      padding: 8px 28px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 52%, #b45309 100%);
+      color: #091326;
+      font-weight: 900;
+      font-size: 1.15rem;
+      border: 2px solid #fef08a;
+      clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+    }
+
+    .quiz-stage {
+      background: linear-gradient(180deg, rgba(14, 29, 58, 0.96), rgba(9, 19, 38, 0.98));
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .skyline-header {
+      position: relative;
+      height: 138px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #0f294a 65%, #091326 100%);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .skyline-header svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .skyline-overlay-top {
+      position: absolute;
+      top: 10px;
+      inset-inline: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .skyline-city-tag {
+      background: rgba(9, 19, 38, 0.84);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #e0f2fe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .quiz-body {
+      padding: 16px;
+    }
+
+    .prize-center-row {
+      display: flex;
+      justify-content: center;
+      margin-top: -32px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .question-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #1b3869, #102344);
+      border: 1.5px solid rgba(125, 211, 252, 0.65);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .subject-hex-badge {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: linear-gradient(135deg, #38bdf8, #4f46e5);
+      border: 2px solid #bae6fd;
+      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .hex-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .hex-option-btn {
+      position: relative;
+      text-align: right;
+      background: linear-gradient(180deg, #1d3d73, #112447);
+      border: 1.5px solid rgba(125, 211, 252, 0.58);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hex-option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #264d8f, #162e59);
+      transform: translateY(-1px);
+    }
+
+    .hex-letter {
+      color: var(--gold);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .hex-option-btn.correct {
+      border-color: var(--ok);
+      background: linear-gradient(180deg, rgba(22, 163, 74, 0.42), rgba(20, 83, 45, 0.72));
+      color: #dcfce7;
+    }
+
+    .hex-option-btn.wrong {
+      border-color: var(--bad);
+      background: linear-gradient(180deg, rgba(220, 38, 38, 0.42), rgba(127, 29, 29, 0.72));
+      color: #fee2e2;
+    }
+
+    .hex-option-btn.eliminated {
+      opacity: 0.28;
+      text-decoration: line-through;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       CITY JOURNEY CARDS (OPEN / LOCKED) & MONEY LADDER
+       ========================================================================== */
+    .journey-split {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .journey-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .city-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .city-illustration-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-radius: 15px;
+      border: 2px solid rgba(125, 211, 252, 0.55);
+      background: #0d1e3b;
+      overflow: hidden;
+      min-height: 92px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .city-illustration-card:hover:not(.locked) {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+    }
+
+    .city-illustration-card.active-city {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.32);
+    }
+
+    .city-illustration-card.completed-city {
+      border-color: rgba(34, 197, 94, 0.75);
+    }
+
+    .city-illustration-card.locked {
+      opacity: 0.72;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .city-card-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .city-card-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .city-status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(9, 19, 38, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .money-ladder-box {
+      background: linear-gradient(180deg, rgba(13, 27, 53, 0.96), rgba(9, 19, 38, 0.98));
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .ladder-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #183260, #0f2142);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .ladder-step.top-gold {
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      color: #091326;
+      border-color: #fef08a;
+      font-weight: 900;
+    }
+
+    .ladder-step.reached {
+      border-color: var(--ok);
+      background: linear-gradient(180deg, rgba(22, 163, 74, 0.32), rgba(15, 33, 66, 0.9));
+      color: #dcfce7;
+    }
+
+    /* ==========================================================================
+       LIFELINES, FEEDBACK, SHARE CARD & LEADERBOARD
+       ========================================================================== */
+    .lifelines-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(15, 29, 55, 0.94);
+    }
+
+    .feedback-banner.ok {
+      border-color: rgba(34, 197, 94, 0.7);
+      background: rgba(21, 128, 61, 0.24);
+      color: #dcfce7;
+    }
+
+    .feedback-banner.bad {
+      border-color: rgba(239, 68, 68, 0.7);
+      background: rgba(185, 28, 28, 0.24);
+      color: #fee2e2;
+    }
+
+    .share-card {
+      background: linear-gradient(145deg, rgba(22, 45, 86, 0.96), rgba(49, 46, 129, 0.85));
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .share-preview {
+      white-space: pre-line;
+      background: rgba(9, 19, 38, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      margin: 10px 0;
+      color: #f8fafc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    th {
+      color: #7dd3fc;
+      font-weight: 800;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 660px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #102344;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #091326;
+      color: #fde047;
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 80;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top HUD Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🌍</div>
+        <div>
+          <h1>מסע הערים והכסף — טריוויה</h1>
+          <p>שעשועון מסע ערים לכיתות ז׳–ט׳ • 100% אופליין בצבעי כחול-זהב</p>
+        </div>
+      </div>
+
+      <div class="hud">
+        <span class="pill" id="hud-grade">כיתה ז׳</span>
+        <span class="pill" id="hud-subject">📚 ⚡ מיקס מנצחים</span>
+        <span class="pill gold" id="hud-coins">🪙 0 ₪</span>
+        <span class="pill" id="hud-lives">❤️❤️</span>
+        <button class="btn" id="btn-home-top" type="button" onclick="returnToSetup()">🏠 מסך הבית</button>
+        <button class="btn btn-gold" id="btn-download-file" type="button" onclick="downloadGameHtmlFile()">⬇️ הורד קובץ למחשב</button>
+        <button class="btn" id="btn-switch-subject-top" type="button" onclick="openSubjectModal()">📚 החלף מקצוע</button>
+        <button class="btn" type="button" onclick="openShareModal()">🪪 כרטיס תוצאה</button>
+        <button class="btn" type="button" onclick="openLeaderboardModal()">🏆 שיאים</button>
+      </div>
+    </header>
+
+    <!-- Setup Screen -->
+    <section id="setup-screen">
+      <div class="card">
+        <h2 class="section-title">
+          <span>📚 איזה מקצוע אני רוצה?</span>
+          <span class="chip" id="selected-subject-badge">נבחר: ⚡ מיקס מנצחים</span>
+        </h2>
+        <div class="grid-subjects" id="subject-grid">
+          <button type="button" class="choice-card selected" onclick="selectSubject('mix')">
+            <span class="choice-title">⚡ מיקס מנצחים</span>
+            <span class="choice-sub">שאלות מגוונות מכל המקצועות והאתגרים</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('math')">
+            <span class="choice-title">➗ מתמטיקה דינמית</span>
+            <span class="choice-sub">חישובים, שברים, אחוזים ומשוואות מותאמות לכיתה</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('science')">
+            <span class="choice-title">🔬 מדעים וטכנולוגיה</span>
+            <span class="choice-sub">פיזיקה, כימיה, ביולוגיה, חלל והמצאות</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('history')">
+            <span class="choice-title">🏛️ היסטוריה</span>
+            <span class="choice-sub">מאורעות, תקופות ודמויות מפתח בעולם ובישראל</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('civics')">
+            <span class="choice-title">⚖️ אזרחות</span>
+            <span class="choice-sub">דמוקרטיה, זכויות, חובות ומוסדות שלטון</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('hebrew')">
+            <span class="choice-title">✍️ לשון והבעה</span>
+            <span class="choice-sub">שורשים, בניינים, כתיב, תחביר והבנת ניסוח</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('english')">
+            <span class="choice-title">🅰️ אנגלית</span>
+            <span class="choice-sub">Vocabulary, grammar, idioms and quick reading</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('geography')">
+            <span class="choice-title">🗺️ גאוגרפיה</span>
+            <span class="choice-sub">מדינות, בירות, אקלים, יבשות ונופים</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('bible')">
+            <span class="choice-title">📜 תנ״ך ומורשת</span>
+            <span class="choice-sub">סיפורי המקרא, מנהיגות, ערכים וביטויים</span>
+          </button>
+        </div>
+
+        <div class="custom-subject-box">
+          <label for="custom-subject-input"><strong>🎯 נושא מותאם אישית / מקצוע משלי:</strong></label>
+          <input id="custom-subject-input" type="text" placeholder="למשל: שברים ומשוואות, חלל, המהפכה התעשייתית..." oninput="handleCustomSubjectInput(this.value)">
+          <button class="btn" type="button" onclick="applyCustomSubjectFocus()">הפעל נושא משלי</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="section-title">🎓 בחירת כיתה</h2>
+          <div class="grid-3" id="grade-grid">
+        <button type="button" class="choice-card selected" onclick="selectGrade('ז׳')">
+          <span class="choice-title">כיתה ז׳</span>
+          <span class="choice-sub">רמת תוכן מותאמת לכיתה ז׳</span>
+        </button>
+      
+        <button type="button" class="choice-card " onclick="selectGrade('ח׳')">
+          <span class="choice-title">כיתה ח׳</span>
+          <span class="choice-sub">רמת תוכן מותאמת לכיתה ח׳</span>
+        </button>
+      
+        <button type="button" class="choice-card " onclick="selectGrade('ט׳')">
+          <span class="choice-title">כיתה ט׳</span>
+          <span class="choice-sub">רמת תוכן מותאמת לכיתה ט׳</span>
+        </button>
+      </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">⚡ אורך מסלול</h2>
+          <div class="grid-2" id="length-grid">
+        <button type="button" class="choice-card " onclick="selectLength('express')">
+          <span class="choice-title">⚡ מסלול בזק (4 ערים)</span>
+          <span class="choice-sub">סיבוב מהיר ואנרגטי של 4 תחנות</span>
+        </button>
+      
+        <button type="button" class="choice-card selected" onclick="selectLength('full')">
+          <span class="choice-title">🗺️ מסלול מלא</span>
+          <span class="choice-sub">מסע עומק מלא בין ערי המדינות</span>
+        </button>
+      </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">🔥 רמת קושי ומסלול</h2>
+        <div class="grid-3" id="difficulty-grid">
+        <button type="button" class="choice-card " onclick="selectDifficulty('easy')">
+          <span class="choice-title">🌱 קליל וזורם</span>
+          <span class="choice-sub">3 לבבות • +100 ₪ לשאלה • +30 ₪ רצף</span>
+        </button>
+      
+        <button type="button" class="choice-card " onclick="selectDifficulty('medium')">
+          <span class="choice-title">⚔️ מאתגר</span>
+          <span class="choice-sub">3 לבבות • +150 ₪ לשאלה • +50 ₪ רצף</span>
+        </button>
+      
+        <button type="button" class="choice-card selected" onclick="selectDifficulty('hard')">
+          <span class="choice-title">🔥 קשה — הרמה הכי קשה!</span>
+          <span class="choice-sub">2 לבבות • +200 ₪ לשאלה • +70 ₪ רצף • +220 ₪ עיר • מסלול 5 מדינות</span>
+        </button>
+      </div>
+
+        <div class="card" style="margin-top:16px; margin-bottom:0; background: rgba(9, 19, 38, 0.72); padding: 18px;">
+          <div class="section-title" style="margin-bottom:14px;">
+            <span>🌍 5 מדינות המסלול וסולם השלבים</span>
+          </div>
+          <div class="journey-split" style="gap: 18px;">
+            <div class="grid-3" id="drawn-countries-list">
+          <div class="country-card" style="border-color:rgba(34,197,94,0.6);">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span class="choice-title" style="font-size:1.02rem;">1. 🇩🇪 גרמניה</span>
+                <span class="chip" style="border-color:rgba(34,197,94,0.65);">🆓 מדינה ראשונה • חינם (0 ₪)</span>
+              </div>
+              <div class="choice-sub">שלב 1 במסלול • פתוחה מיידית ללא תשלום</div>
+            </div>
+            
+              <div class="chip" style="text-align:center; background:rgba(34,197,94,0.14); border-color:rgba(34,197,94,0.45); color:#dcfce7;">
+                פתוחה בחינם למשחק מיידי
+              </div>
+            
+          </div>
+        
+          <div class="country-card" style="border-color:var(--border);">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span class="choice-title" style="font-size:1.02rem;">2. 🇧🇷 ברזיל</span>
+                <span class="chip" style="border-color:rgba(251,191,36,0.6);">🔒 עלות פתיחה: 10,000 ₪</span>
+              </div>
+              <div class="choice-sub">שלב 2 במסלול • פתיחה בתמורה ל-10,000 ₪</div>
+            </div>
+            
+              <button type="button" class="btn " style="width:100%; padding:9px 12px; font-size:0.86rem;" onclick="unlockCountry(1)">
+                🔒 נדרשים 10,000 ₪ לקנייה
+              </button>
+            
+          </div>
+        
+          <div class="country-card" style="border-color:var(--border);">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span class="choice-title" style="font-size:1.02rem;">3. 🇳🇱 הולנד</span>
+                <span class="chip" style="border-color:rgba(251,191,36,0.6);">🔒 עלות פתיחה: 25,000 ₪</span>
+              </div>
+              <div class="choice-sub">שלב 3 במסלול • פתיחה בתמורה ל-25,000 ₪</div>
+            </div>
+            
+              <button type="button" class="btn " style="width:100%; padding:9px 12px; font-size:0.86rem;" onclick="unlockCountry(2)">
+                🔒 נדרשים 25,000 ₪ לקנייה
+              </button>
+            
+          </div>
+        
+          <div class="country-card" style="border-color:var(--border);">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span class="choice-title" style="font-size:1.02rem;">4. 🇪🇸 ספרד</span>
+                <span class="chip" style="border-color:rgba(251,191,36,0.6);">🔒 עלות פתיחה: 40,000 ₪</span>
+              </div>
+              <div class="choice-sub">שלב 4 במסלול • פתיחה בתמורה ל-40,000 ₪</div>
+            </div>
+            
+              <button type="button" class="btn " style="width:100%; padding:9px 12px; font-size:0.86rem;" onclick="unlockCountry(3)">
+                🔒 נדרשים 40,000 ₪ לקנייה
+              </button>
+            
+          </div>
+        
+          <div class="country-card" style="border-color:var(--border);">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span class="choice-title" style="font-size:1.02rem;">5. 🇬🇧 בריטניה</span>
+                <span class="chip" style="border-color:rgba(251,191,36,0.6);">🔒 עלות פתיחה: 80,000 ₪</span>
+              </div>
+              <div class="choice-sub">שלב 5 במסלול • פתיחה בתמורה ל-80,000 ₪</div>
+            </div>
+            
+              <button type="button" class="btn " style="width:100%; padding:9px 12px; font-size:0.86rem;" onclick="unlockCountry(4)">
+                🔒 נדרשים 80,000 ₪ לקנייה
+              </button>
+            
+          </div>
+        </div>
+            <div class="money-ladder-box" id="setup-money-ladder">
+        <h3 class="section-title" style="margin-bottom:10px;">💰 סולם כספים ויעדים</h3>
+        
+            <div class="ladder-step top-gold">
+              <span>שלב 15</span>
+              <span>6,300 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 14</span>
+              <span>5,880 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 13</span>
+              <span>5,460 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 12</span>
+              <span>5,040 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 11</span>
+              <span>4,620 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 10</span>
+              <span>4,200 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 9</span>
+              <span>3,780 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 8</span>
+              <span>3,360 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 7</span>
+              <span>2,940 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 6</span>
+              <span>2,520 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 5</span>
+              <span>2,100 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 4</span>
+              <span>1,680 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 3</span>
+              <span>1,260 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 2</span>
+              <span>840 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 1</span>
+              <span>420 ₪</span>
+            </div>
+          
+      </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px; margin-bottom:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding: 16px 18px;">
+          <div id="setup-summary-text">כיתה <strong>ז׳</strong> • מקצוע: <strong>⚡ מיקס מנצחים</strong> • רמה: <strong>🔥 קשה — הרמה הכי קשה!</strong> • <strong>🗺️ מסלול מלא</strong> (15 ערים)</div>
+          <button class="btn btn-primary" type="button" onclick="startGame()">🚀 התחל מסע</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Game Screen (Quiz Stage + Money Ladder) -->
+    <section id="game-screen" class="hidden">
+      <div class="journey-split" style="gap: 16px;">
+        <div class="quiz-stage" style="margin-bottom:0;">
+          <div class="skyline-header" id="quiz-skyline-container">
+            <div class="skyline-overlay-top">
+              <span class="skyline-city-tag" id="skyline-city-label">📍 לונדון</span>
+              <div style="display:flex; gap:6px; pointer-events:auto;">
+                <button class="btn" style="padding:5px 10px; font-size:0.8rem;" type="button" onclick="returnToSetup()">🏠 מסך הבית</button>
+                <button class="btn" style="padding:5px 10px; font-size:0.8rem;" type="button" onclick="returnToSetup()">⚙️ הגדרות</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-body">
+            <div class="prize-center-row">
+              <div class="gold-prize-ribbon" id="q-gold-prize">500 ₪</div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+              <span id="q-city-label">שלב 1</span>
+              <span id="q-subject-label">מקצוע</span>
+              <span id="q-streak-info" style="color:#fde68a; font-weight:800;">רצף נוכחי: 0</span>
+            </div>
+
+            <div class="question-banner">
+              <div class="subject-hex-badge" id="q-subject-hex">⚡</div>
+              <p class="question-text" id="q-text">טוען שאלה...</p>
+            </div>
+
+            <div class="hex-options-grid" id="q-options"></div>
+
+            <div class="lifelines-bar" id="lifelines-bar"></div>
+            <div class="feedback-banner hidden" id="q-feedback"></div>
+
+            <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+              <button class="btn btn-primary hidden" id="btn-next-step" type="button" onclick="advanceAfterAnswer()">המשך ←</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="money-ladder-box" id="game-money-ladder">
+        <h3 class="section-title" style="margin-bottom:10px;">💰 סולם כספים ויעדים</h3>
+        
+            <div class="ladder-step top-gold">
+              <span>שלב 15</span>
+              <span>6,300 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 14</span>
+              <span>5,880 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 13</span>
+              <span>5,460 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 12</span>
+              <span>5,040 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 11</span>
+              <span>4,620 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 10</span>
+              <span>4,200 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 9</span>
+              <span>3,780 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 8</span>
+              <span>3,360 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 7</span>
+              <span>2,940 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 6</span>
+              <span>2,520 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 5</span>
+              <span>2,100 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 4</span>
+              <span>1,680 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 3</span>
+              <span>1,260 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 2</span>
+              <span>840 ₪</span>
+            </div>
+          
+            <div class="ladder-step">
+              <span>שלב 1</span>
+              <span>420 ₪</span>
+            </div>
+          
+      </div>
+      </div>
+    </section>
+
+    <!-- Summary & Share Screen -->
+    <section id="summary-screen" class="hidden">
+      <div class="card">
+        <h2 class="section-title" id="summary-headline">🏁 סיכום המסע</h2>
+        <p id="summary-subtitle" style="color:var(--muted); margin-top:0;"></p>
+        <div class="grid-3" id="summary-stats"></div>
+
+        <div class="share-card">
+          <div class="section-title" style="margin-bottom:4px;">
+            <span>🪪 כרטיס שיתוף תוצאה ואתגר לחבר</span>
+            <button class="btn btn-gold" type="button" onclick="copyChallengeCard()">📋 העתק אתגר לחבר</button>
+          </div>
+          <div class="share-preview" id="summary-share-text"></div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" type="button" onclick="startGame()">🔁 שחק שוב באותן הגדרות</button>
+          <button class="btn" type="button" onclick="returnToSetup()">🏠 מסך הבית</button>
+          <button class="btn" type="button" onclick="returnToSetup()">⚙️ שינוי כיתה / מקצוע / רמה</button>
+          <button class="btn" type="button" onclick="openLeaderboardModal()">🏆 לוח שיאים מלא</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Leaderboard Section -->
+    <section class="card" id="home-leaderboard-card">
+      <div class="section-title">
+        <span>🏆 לוח שיאים מקומי (נשמר בדפדפן)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="lb-grade-filter" onchange="renderLeaderboardTable()" style="background:#0f2347; color:#fff; border:1px solid var(--border); border-radius:8px; padding:5px 8px;">
+            <option value="ALL">כל הכיתות</option>
+            <option value="ז׳">כיתה ז׳</option>
+            <option value="ח׳">כיתה ח׳</option>
+            <option value="ט׳">כיתה ט׳</option>
+          </select>
+          <select id="lb-len-filter" onchange="renderLeaderboardTable()" style="background:#0f2347; color:#fff; border:1px solid var(--border); border-radius:8px; padding:5px 8px;">
+            <option value="ALL">כל המסלולים</option>
+            <option value="express">מסלול בזק (4 ערים)</option>
+            <option value="full">מסלול מלא</option>
+          </select>
+          <button class="btn" type="button" onclick="clearLeaderboard()">🗑️ איפוס</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>מקצוע</th>
+              <th>כיתה</th>
+              <th>רמה</th>
+              <th>ערים</th>
+              <th>מטבעות</th>
+              <th>תאריך</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody"><tr><td colspan="7" style="color:var(--muted); text-align:center;">עדיין אין שיאים שמורים — שחק סיבוב והתחל לטפס!</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="subject-modal" onclick="if(event.target===this) closeSubjectModal()">
+    <div class="modal-panel">
+      <div class="section-title">
+        <span>📚 החלפת מקצוע תוך כדי משחק</span>
+        <button class="btn" type="button" onclick="closeSubjectModal()">✕ סגור</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.9rem; margin-top:0;">
+        המטבעות וההתקדמות בערים נשמרים — השאלה הבאה תגיע מהמקצוע שתבחר!
+      </p>
+      <div class="grid-subjects" id="modal-subject-grid">
+          <button type="button" class="choice-card selected" onclick="selectSubject('mix')">
+            <span class="choice-title">⚡ מיקס מנצחים</span>
+            <span class="choice-sub">שאלות מגוונות מכל המקצועות והאתגרים</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('math')">
+            <span class="choice-title">➗ מתמטיקה דינמית</span>
+            <span class="choice-sub">חישובים, שברים, אחוזים ומשוואות מותאמות לכיתה</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('science')">
+            <span class="choice-title">🔬 מדעים וטכנולוגיה</span>
+            <span class="choice-sub">פיזיקה, כימיה, ביולוגיה, חלל והמצאות</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('history')">
+            <span class="choice-title">🏛️ היסטוריה</span>
+            <span class="choice-sub">מאורעות, תקופות ודמויות מפתח בעולם ובישראל</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('civics')">
+            <span class="choice-title">⚖️ אזרחות</span>
+            <span class="choice-sub">דמוקרטיה, זכויות, חובות ומוסדות שלטון</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('hebrew')">
+            <span class="choice-title">✍️ לשון והבעה</span>
+            <span class="choice-sub">שורשים, בניינים, כתיב, תחביר והבנת ניסוח</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('english')">
+            <span class="choice-title">🅰️ אנגלית</span>
+            <span class="choice-sub">Vocabulary, grammar, idioms and quick reading</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('geography')">
+            <span class="choice-title">🗺️ גאוגרפיה</span>
+            <span class="choice-sub">מדינות, בירות, אקלים, יבשות ונופים</span>
+          </button>
+        
+          <button type="button" class="choice-card " onclick="selectSubject('bible')">
+            <span class="choice-title">📜 תנ״ך ומורשת</span>
+            <span class="choice-sub">סיפורי המקרא, מנהיגות, ערכים וביטויים</span>
+          </button>
+        </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="share-modal" onclick="if(event.target===this) closeShareModal()">
+    <div class="modal-panel">
+      <div class="section-title">
+        <span>🪪 כרטיס תוצאה ואתגר לחבר</span>
+        <button class="btn" type="button" onclick="closeShareModal()">✕ סגור</button>
+      </div>
+      <div class="share-preview" id="modal-share-text"></div>
+      <button class="btn btn-gold" type="button" onclick="copyChallengeCard()">📋 העתק אתגר לחבר</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="lb-modal" onclick="if(event.target===this) closeLeaderboardModal()">
+    <div class="modal-panel">
+      <div class="section-title">
+        <span>🏆 לוח השיאים המקומי</span>
+        <button class="btn" type="button" onclick="closeLeaderboardModal()">✕ סגור</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>מקצוע</th>
+              <th>כיתה</th>
+              <th>רמה</th>
+              <th>ערים</th>
+              <th>מטבעות</th>
+              <th>תאריך</th>
+            </tr>
+          </thead>
+          <tbody id="modal-lb-tbody"><tr><td colspan="7" style="color:var(--muted); text-align:center;">עדיין אין שיאים שמורים — שחק סיבוב והתחל לטפס!</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ========================================================================
+       GAME DATA & CONFIGURATION
+       ======================================================================== */
+    const GRADES = ["ז׳", "ח׳", "ט׳"];
+    const HEBREW_LETTERS = ["א:", "ב:", "ג:", "ד:"];
+
+    const SUBJECTS = [
+      { id: "mix", name: "מיקס מנצחים", icon: "⚡", desc: "שאלות מגוונות מכל המקצועות והאתגרים" },
+      { id: "math", name: "מתמטיקה דינמית", icon: "➗", desc: "חישובים, שברים, אחוזים ומשוואות מותאמות לכיתה" },
+      { id: "science", name: "מדעים וטכנולוגיה", icon: "🔬", desc: "פיזיקה, כימיה, ביולוגיה, חלל והמצאות" },
+      { id: "history", name: "היסטוריה", icon: "🏛️", desc: "מאורעות, תקופות ודמויות מפתח בעולם ובישראל" },
+      { id: "civics", name: "אזרחות", icon: "⚖️", desc: "דמוקרטיה, זכויות, חובות ומוסדות שלטון" },
+      { id: "hebrew", name: "לשון והבעה", icon: "✍️", desc: "שורשים, בניינים, כתיב, תחביר והבנת ניסוח" },
+      { id: "english", name: "אנגלית", icon: "🅰️", desc: "Vocabulary, grammar, idioms and quick reading" },
+      { id: "geography", name: "גאוגרפיה", icon: "🗺️", desc: "מדינות, בירות, אקלים, יבשות ונופים" },
+      { id: "bible", name: "תנ״ך ומורשת", icon: "📜", desc: "סיפורי המקרא, מנהיגות, ערכים וביטויים" }
+    ];
+
+    const DIFFICULTIES = [
+      {
+        id: "easy",
+        name: "🌱 קליל וזורם",
+        desc: "3 לבבות • +100 ₪ לשאלה • +30 ₪ רצף",
+        lives: 3,
+        reward: 100,
+        streakBonus: 30,
+        cityBonus: 120,
+        forcesThreeCountries: false
+      },
+      {
+        id: "medium",
+        name: "⚔️ מאתגר",
+        desc: "3 לבבות • +150 ₪ לשאלה • +50 ₪ רצף",
+        lives: 3,
+        reward: 150,
+        streakBonus: 50,
+        cityBonus: 160,
+        forcesThreeCountries: false
+      },
+      {
+        id: "hard",
+        name: "🔥 קשה — הרמה הכי קשה!",
+        desc: "2 לבבות • +200 ₪ לשאלה • +70 ₪ רצף • +220 ₪ עיר • מסלול 5 מדינות",
+        lives: 2,
+        reward: 200,
+        streakBonus: 70,
+        cityBonus: 220,
+        forcesThreeCountries: true
+      }
+    ];
+
+    const COUNTRY_UNLOCK_COSTS = [0, 10000, 25000, 40000, 80000];
+    const ROUTE_LENGTHS = [
+      { id: "express", name: "⚡ מסלול בזק (4 ערים)", desc: "סיבוב מהיר ואנרגטי של 4 תחנות" },
+      { id: "full", name: "🗺️ מסלול מלא", desc: "מסע עומק מלא בין ערי המדינות" }
+    ];
+
+    const COUNTRIES_POOL = [
+      { name: "ישראל", flag: "🇮🇱", cities: ["ירושלים", "תל אביב", "חיפה"] },
+      { name: "יפן", flag: "🇯🇵", cities: ["טוקיו", "קיוטו", "אוסקה"] },
+      { name: "איטליה", flag: "🇮🇹", cities: ["רומא", "מילאנו", "ונציה"] },
+      { name: "צרפת", flag: "🇫🇷", cities: ["פריז", "ליון", "מארסיי"] },
+      { name: "ספרד", flag: "🇪🇸", cities: ["מדריד", "ברצלונה", "סביליה"] },
+      { name: "בריטניה", flag: "🇬🇧", cities: ["לונדון", "אדינבורו", "מנצ׳סטר"] },
+      { name: "גרמניה", flag: "🇩🇪", cities: ["ברלין", "מינכן", "המבורג"] },
+      { name: "יוון", flag: "🇬🇷", cities: ["אתונה", "סלוניקי", "הרקליון"] },
+      { name: "מצרים", flag: "🇪🇬", cities: ["קהיר", "אלכסנדריה", "לוקסור"] },
+      { name: "ברזיל", flag: "🇧🇷", cities: ["ריו דה ז׳ניירו", "סאו פאולו", "ברזיליה"] },
+      { name: "קנדה", flag: "🇨🇦", cities: ["טורונטו", "ונקובר", "מונטריאול"] },
+      { name: "אוסטרליה", flag: "🇦🇺", cities: ["סידני", "מלבורן", "פרת׳"] },
+      { name: "פורטוגל", flag: "🇵🇹", cities: ["ליסבון", "פורטו", "פארו"] },
+      { name: "הולנד", flag: "🇳🇱", cities: ["אמסטרדם", "רוטרדם", "האג"] }
+    ];
+
+    const QUESTION_BANK = {
+      science: [
+        { q: "איזה כוכב לכת במערכת השמש ידוע בטבעות הקרח והסלע הבולטות שלו?", options: ["שבתאי", "מאדים", "חמה", "נוגה"], ans: 0, hint: "הוא הכוכב השישי מהשמש ובעל מערכת טבעות מרשימה." },
+        { q: "איזה גז חיוני לנשימה של רוב היצורים החיים על כדור הארץ?", options: ["חמצן (O₂)", "הליום (He)", "ארגון (Ar)", "ניאון (Ne)"], ans: 0, hint: "צמחים פולטים אותו בתהליך הפוטוסינתזה." },
+        { q: "מהי יחידת המידה התקנית של כוח בפיזיקה?", options: ["ניוטון", "וולט", "קלווין", "ליטר"], ans: 0, hint: "נקראת על שם אייזק ניוטון." }
+      ],
+      history: [
+        { q: "מה היה שמה של הספינה המפורסמת שעליה הפליגו מעפילים מאיטליה בשנת 1947?", options: ["אקסודוס (יציאת אירופה תש״ז)", "אלטלנה", "המייפלאואר", "טיטאניק"], ans: 0, hint: "הפרשה עוררה הד ציבורי עולמי למען הקמת מדינת ישראל." },
+        { q: "איזו המצאה של יוהאן גוטנברג במאה ה-15 שינתה את הפצת הידע באירופה?", options: ["דפוס עם אותיות מטלטלות", "מצפן מגנטי", "טלסקופ אופטי", "מנוע קיטור"], ans: 0, hint: "אפשרה הדפסת ספרים מהירה וזולה בהרבה." },
+        { q: "מה סימלה נפילת חומת ברלין בשנת 1989?", options: ["סיום פיצול גרמניה והחלשות הגוש הסובייטי", "תחילת מלחמת העולם הראשונה", "הקמת האימפריה הרומית", "גילוי אמריקה"], ans: 0, hint: "החומה הפרידה בין מזרח למערב העיר במשך 28 שנים." }
+      ],
+      civics: [
+        { q: "מהו עיקרון הפרדת הרשויות במדינה דמוקרטית?", options: ["חלוקת הסמכויות בין מחוקקת, מבצעת ושופטת", "ריכוז כל הכוח בידי ראש הממשלה", "ביטול הבחירות בעת הצורך", "מינוי שופטים לכל החיים ללא ביקורת"], ans: 0, hint: "נועד למנוע ריכוז כוח מופרז ולאזן בין הרשויות." },
+        { q: "מהו תפקידה המרכזי של הרשות המחוקקת בישראל (הכנסת)?", options: ["לחוקק חוקים ולפקח על הממשלה", "לשפוט בסכסוכים פליליים", "לגבות מסים ישירות מהציבור", "לנהל את הצבא בשטח"], ans: 0, hint: "חברי הכנסת נבחרים בבחירות ארציות." }
+      ],
+      hebrew: [
+        { q: "מהו השורש של המילה ״הִתְפַּעֲלוּת״?", options: ["פ.ע.ל", "פ.ל.א", "ע.ל.ה", "י.צ.א"], ans: 0, hint: "המילה שייכת לבניין התפעל." },
+        { q: "איזה משפט כתוב בצורה תקינה וללא שגיאת כתיב או תחביר?", options: ["שלושה תלמידים ושלוש תלמידות הגיעו מוקדם", "שלוש תלמידים ושלושה תלמידות הגיעו מוקדם", "שלושה בנות ושלוש בנים הגיעו", "הלכתי אל הבית ספר ברגל"], ans: 0, hint: "התאם את המספר למין הדקדוקי (זכר/נקבה)." }
+      ],
+      english: [
+        { q: "Which word is a synonym for 'brilliant' in 'She had a brilliant idea'?", options: ["Clever / Bright", "Silent", "Heavy", "Ancient"], ans: 0, hint: "It describes something smart, sharp, or impressive." },
+        { q: "Choose the correct verb form: 'Yesterday, we ___ to the museum.'", options: ["went", "go", "going", "goes"], ans: 0, hint: "'Yesterday' points to the simple past tense." }
+      ],
+      geography: [
+        { q: "איזה נהר נחשב לארוך ביותר באפריקה?", options: ["הנילוס", "האמזונס", "הדנובה", "הירדן"], ans: 0, hint: "זורם צפונה דרך מדינות מזרח אפריקה ומצרים אל הים התיכון." },
+        { q: "מהי היבשת הגדולה ביותר בעולם בשטחה ובאוכלוסייתה?", options: ["אסיה", "אירופה", "אפריקה", "דרום אמריקה"], ans: 0, hint: "כוללת את סין, הודו, יפן והמזרח התיכון." }
+      ],
+      bible: [
+        { q: "מי הוביל את בני ישראל ביציאת מצרים וקיבל את לוחות הברית בהר סיני?", options: ["משה", "יהושע", "דוד", "שלמה"], ans: 0, hint: "גדל בבית פרעה והפך למנהיג ולנביא." },
+        { q: "איזה מלך בישראל נודע בחוכמתו ובבניית בית המקדש הראשון בירושלים?", options: ["שלמה", "שאול", "אחאב", "ירבעם"], ans: 0, hint: "בנו של דוד המלך." }
+      ]
+    };
+
+    const STORAGE_KEY = "city_trivia_leaderboard_v1";
+
+    let state = {
+      grade: "ז׳",
+      subjectId: "mix",
+      customSubject: "",
+      difficultyId: "hard",
+      routeLength: "full",
+      drawnCountries: [],
+      unlockedCountries: [true, false, false, false, false],
+      routeStops: [],
+      currentStopIdx: 0,
+      coins: 0,
+      lives: 2,
+      streak: 0,
+      bestStreak: 0,
+      citiesCompleted: 0,
+      answeredCurrent: false,
+      currentQuestion: null,
+      lifelineUsageCount: { fifty: 0, hint: 0, swap: 0 },
+      eliminatedOptionIndices: [],
+      lastRoundSummary: null,
+      newRecordAchieved: false
+    };
+
+    /* ========================================================================
+       ROUTE GENERATION & 5-COUNTRY DRAW WITH UNLOCK TIERS
+       ======================================================================== */
+    function drawNewCountries(notify = false) {
+      if (state.drawnCountries && state.drawnCountries.length === 5) {
+        buildRouteStops();
+        renderDrawnCountries();
+        renderMoneyLadders();
+        renderSummaryStrip();
+        return;
+      }
+      const pool = [...COUNTRIES_POOL];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.drawnCountries = pool.slice(0, 5);
+      state.unlockedCountries = [true, false, false, false, false];
+      buildRouteStops();
+      renderDrawnCountries();
+      renderMoneyLadders();
+      renderSummaryStrip();
+      if (!document.getElementById("game-screen").classList.contains("hidden")) {
+        loadQuestionForCurrentStop();
+      }
+      if (notify) {
+        showToast(`🌍 נקבעו 5 מדינות למסלול: ${state.drawnCountries.map(c => c.name).join(", ")}`);
+      }
+    }
+
+    function buildRouteStops() {
+      const stops = [];
+      if (state.drawnCountries.length > 0) {
+        state.drawnCountries.forEach((country, countryIdx) => {
+          const unlockCost = COUNTRY_UNLOCK_COSTS[countryIdx] ?? 80000;
+          country.cities.forEach((city, cityIdxInCountry) => {
+            stops.push({
+              city,
+              country: country.name,
+              flag: country.flag,
+              countryIdx,
+              cityIdxInCountry,
+              unlockCost
+            });
+          });
+        });
+      }
+
+      if (state.routeLength === "express") {
+        // Express mode includes 1 city from each of the 5 countries so all 5 unlock tiers are playable
+        const onePerCountry = [];
+        for (let c = 0; c < state.drawnCountries.length; c++) {
+          const match = stops.find(s => s.countryIdx === c);
+          if (match) onePerCountry.push(match);
+        }
+        state.routeStops = onePerCountry;
+      } else {
+        state.routeStops = stops;
+      }
+    }
+
+    function unlockCountry(countryIdx) {
+      const cost = COUNTRY_UNLOCK_COSTS[countryIdx] ?? 80000;
+      const country = state.drawnCountries[countryIdx];
+      if (!country) return;
+      if (state.unlockedCountries[countryIdx]) {
+        showToast(`✅ ${country.name} כבר פתוחה!`);
+        return;
+      }
+      if (state.coins < cost) {
+        showToast(`🔒 חסרים לך ${(cost - state.coins).toLocaleString("en-US")} ₪ לפתיחת ${country.name} (נדרש ${cost.toLocaleString("en-US")} ₪)`);
+        return;
+      }
+      state.coins -= cost;
+      state.unlockedCountries[countryIdx] = true;
+      updateHud();
+      renderDrawnCountries();
+      renderMoneyLadders();
+      showToast(`🔓 פתחת את ${country.flag} ${country.name}! ירדו ${cost.toLocaleString("en-US")} ₪ מהיתרה שלך.`);
+    }
+
+    function renderCitySkylineSVG(cityName, compact = false) {
+      const h = compact ? 92 : 138;
+      const hash = String(cityName || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const towerHeight = 42 + (hash % 32);
+      const landmark = (hash % 2 === 0)
+        ? `<polygon points="150,18 134,115 166,115" fill="none" stroke="#fbbf24" stroke-width="3"/><line x1="150" y1="18" x2="150" y2="${h}" stroke="#fde047" stroke-width="2"/>`
+        : `<rect x="136" y="${h - towerHeight}" width="28" height="${towerHeight}" rx="3" fill="#1e3a8a" stroke="#fbbf24" stroke-width="2"/><circle cx="150" cy="${h - towerHeight + 12}" r="7" fill="#fde047"/>`;
+
+      return `
+        <svg viewBox="0 0 320 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#091326"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="${h}" fill="url(#skyGrad)"/>
+          <circle cx="58" cy="28" r="14" fill="#fde047" opacity="0.24"/>
+          <rect x="16" y="72" width="34" height="${h - 72}" fill="#13294b" stroke="#38bdf8" stroke-opacity="0.35"/>
+          <rect x="56" y="58" width="40" height="${h - 58}" fill="#17325c" stroke="#38bdf8" stroke-opacity="0.35"/>
+          ${landmark}
+          <rect x="224" y="64" width="36" height="${h - 64}" fill="#17325c" stroke="#38bdf8" stroke-opacity="0.35"/>
+          <rect x="266" y="78" width="38" height="${h - 78}" fill="#13294b" stroke="#38bdf8" stroke-opacity="0.35"/>
+        </svg>
+      `;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function getActiveSubjectObj() {
+      return SUBJECTS.find(s => s.id === state.subjectId) || SUBJECTS[0];
+    }
+
+    function getActiveSubjectLabel() {
+      if (state.customSubject && state.customSubject.trim().length > 0) {
+        return `🎯 ${state.customSubject.trim()}`;
+      }
+      const found = getActiveSubjectObj();
+      return `${found.icon} ${found.name}`;
+    }
+
+    function getDifficultyObj() {
+      return DIFFICULTIES.find(d => d.id === state.difficultyId) || DIFFICULTIES[2];
+    }
+
+    /* ========================================================================
+       RENDERERS: SUBJECTS, GRADES, DIFFICULTIES, CITIES & MONEY LADDER
+       ======================================================================== */
+    function renderSubjects() {
+      const grid = document.getElementById("subject-grid");
+      const modalGrid = document.getElementById("modal-subject-grid");
+      const hasCustom = state.customSubject && state.customSubject.trim().length > 0;
+
+      const html = SUBJECTS.map(subj => {
+        const selected = !hasCustom && state.subjectId === subj.id;
+        return `
+          <button type="button" class="choice-card ${selected ? "selected" : ""}" onclick="selectSubject('${subj.id}')">
+            <span class="choice-title">${subj.icon} ${subj.name}</span>
+            <span class="choice-sub">${subj.desc}</span>
+          </button>
+        `;
+      }).join("");
+
+      grid.innerHTML = html;
+      modalGrid.innerHTML = html;
+      document.getElementById("selected-subject-badge").textContent = `נבחר: ${getActiveSubjectLabel()}`;
+      document.getElementById("hud-subject").textContent = `📚 ${getActiveSubjectLabel()}`;
+    }
+
+    function selectSubject(id) {
+      state.subjectId = id;
+      state.customSubject = "";
+      const input = document.getElementById("custom-subject-input");
+      if (input) input.value = "";
+      renderSubjects();
+      renderSummaryStrip();
+      if (!document.getElementById("game-screen").classList.contains("hidden")) {
+        state.answeredCurrent = false;
+        loadQuestionForCurrentStop();
+        closeSubjectModal();
+        showToast(`המקצוע הוחלף ל-${getActiveSubjectLabel()}`);
+      }
+    }
+
+    function handleCustomSubjectInput(val) {
+      state.customSubject = val;
+      renderSubjects();
+      renderSummaryStrip();
+    }
+
+    function applyCustomSubjectFocus() {
+      const val = document.getElementById("custom-subject-input").value.trim();
+      if (!val) {
+        showToast("הקלד נושא או מקצוע מותאם אישית קודם");
+        return;
+      }
+      state.customSubject = val;
+      renderSubjects();
+      renderSummaryStrip();
+      showToast(`🎯 נושא מותאם אישית הופעל: ${val}`);
+    }
+
+    function renderGrades() {
+      const grid = document.getElementById("grade-grid");
+      grid.innerHTML = GRADES.map(g => `
+        <button type="button" class="choice-card ${state.grade === g ? "selected" : ""}" onclick="selectGrade('${g}')">
+          <span class="choice-title">כיתה ${g}</span>
+          <span class="choice-sub">רמת תוכן מותאמת לכיתה ${g}</span>
+        </button>
+      `).join("");
+      document.getElementById("hud-grade").textContent = `כיתה ${state.grade}`;
+    }
+
+    function selectGrade(g) {
+      state.grade = g;
+      renderGrades();
+      renderSummaryStrip();
+    }
+
+    function renderDifficulties() {
+      const grid = document.getElementById("difficulty-grid");
+      grid.innerHTML = DIFFICULTIES.map(d => `
+        <button type="button" class="choice-card ${state.difficultyId === d.id ? "selected" : ""}" onclick="selectDifficulty('${d.id}')">
+          <span class="choice-title">${d.name}</span>
+          <span class="choice-sub">${d.desc}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectDifficulty(id) {
+      state.difficultyId = id;
+      buildRouteStops();
+      renderDifficulties();
+      renderMoneyLadders();
+      renderSummaryStrip();
+    }
+
+    function renderLengths() {
+      const grid = document.getElementById("length-grid");
+      grid.innerHTML = ROUTE_LENGTHS.map(len => `
+        <button type="button" class="choice-card ${state.routeLength === len.id ? "selected" : ""}" onclick="selectLength('${len.id}')">
+          <span class="choice-title">${len.name}</span>
+          <span class="choice-sub">${len.desc}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectLength(lenId) {
+      state.routeLength = lenId;
+      buildRouteStops();
+      renderLengths();
+      renderMoneyLadders();
+      renderSummaryStrip();
+    }
+
+    function renderDrawnCountries() {
+      const container = document.getElementById("drawn-countries-list");
+      container.innerHTML = state.drawnCountries.map((c, idx) => {
+        const cost = COUNTRY_UNLOCK_COSTS[idx] ?? 80000;
+        const isUnlocked = idx === 0 || !!state.unlockedCountries[idx];
+        const canAfford = state.coins >= cost;
+        const statusLabel = idx === 0
+          ? "🆓 מדינה ראשונה • חינם (0 ₪)"
+          : isUnlocked
+            ? "✅ נרכשה ופתוחה"
+            : `🔒 עלות פתיחה: ${cost.toLocaleString("en-US")} ₪`;
+
+        return `
+          <div class="country-card" style="border-color:${isUnlocked ? "rgba(34,197,94,0.6)" : "var(--border)"};">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span class="choice-title" style="font-size:1.02rem;">${idx + 1}. ${c.flag} ${c.name}</span>
+                <span class="chip" style="border-color:${isUnlocked ? "rgba(34,197,94,0.65)" : "rgba(251,191,36,0.6)"};">${statusLabel}</span>
+              </div>
+              <div class="choice-sub">שלב ${idx + 1} במסלול • ${idx === 0 ? "פתוחה מיידית ללא תשלום" : `פתיחה בתמורה ל-${cost.toLocaleString("en-US")} ₪`}</div>
+            </div>
+            ${!isUnlocked ? `
+              <button
+                type="button"
+                class="btn ${canAfford ? "btn-gold" : ""}"
+                style="width:100%; padding:9px 12px; font-size:0.86rem;"
+                onclick="unlockCountry(${idx})"
+              >
+                ${canAfford ? `🔓 קנה ופתח מדינה (-${cost.toLocaleString("en-US")} ₪)` : `🔒 נדרשים ${cost.toLocaleString("en-US")} ₪ לקנייה`}
+              </button>
+            ` : `
+              <div class="chip" style="text-align:center; background:rgba(34,197,94,0.14); border-color:rgba(34,197,94,0.45); color:#dcfce7;">
+                ${idx === 0 ? "פתוחה בחינם למשחק מיידי" : "המדינה פתוחה ומוכנה למשחק"}
+              </div>
+            `}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMoneyLadders() {
+      const diff = getDifficultyObj();
+      const stepValue = diff.reward + diff.cityBonus;
+      const stepsCount = Math.max(4, state.routeStops.length);
+      const levels = [];
+      for (let i = stepsCount; i >= 1; i--) {
+        levels.push({ step: i, amount: i * stepValue, isTop: i === stepsCount });
+      }
+
+      const html = `
+        <h3 class="section-title" style="margin-bottom:10px;">💰 סולם כספים ויעדים</h3>
+        ${levels.map(lvl => {
+          const reached = state.citiesCompleted >= lvl.step;
+          let cls = "ladder-step";
+          if (lvl.isTop) cls += " top-gold";
+          else if (reached) cls += " reached";
+          return `
+            <div class="${cls}">
+              <span>שלב ${lvl.step}</span>
+              <span>${lvl.amount.toLocaleString("en-US")} ₪</span>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      const setupLadder = document.getElementById("setup-money-ladder");
+      const gameLadder = document.getElementById("game-money-ladder");
+      if (setupLadder) setupLadder.innerHTML = html;
+      if (gameLadder) gameLadder.innerHTML = html;
+    }
+
+    function renderSummaryStrip() {
+      const diff = getDifficultyObj();
+      const lenObj = ROUTE_LENGTHS.find(l => l.id === state.routeLength) || ROUTE_LENGTHS[1];
+      document.getElementById("setup-summary-text").innerHTML =
+        `כיתה <strong>${state.grade}</strong> • מקצוע: <strong>${getActiveSubjectLabel()}</strong> • רמה: <strong>${diff.name}</strong> • <strong>${lenObj.name}</strong> (${state.routeStops.length} ערים)`;
+    }
+
+    /* ========================================================================
+       QUESTION GENERATION & GAMEPLAY LOOP
+       ======================================================================== */
+    function generateMathQuestion(grade) {
+      const mult = grade === "ז׳" ? 1 : grade === "ח׳" ? 2 : 3;
+      const a = (Math.floor(Math.random() * 8) + 2) * mult;
+      const b = (Math.floor(Math.random() * 7) + 2) * mult;
+      const useAdd = Math.random() > 0.45;
+      const correct = useAdd ? a + b : a * 2 + b;
+      const qText = useAdd
+        ? `בכיתה ${grade}: כמה הם ${a} + ${b}?`
+        : `בכיתה ${grade}: חשב את הביטוי 2 × ${a} + ${b}`;
+      const distractors = new Set([correct + mult, Math.max(1, correct - mult), correct + mult * 2]);
+      const options = [correct, ...Array.from(distractors).slice(0, 3)].sort(() => Math.random() - 0.5);
+      return {
+        q: qText,
+        options: options.map(String),
+        ans: options.indexOf(correct),
+        hint: useAdd ? `חבר עשרות ואחדות בנפרד (${a} + ${b}).` : `חשב קודם את הכפל (2 × ${a} = ${2 * a}) ואז חבר ${b}.`
+      };
+    }
+
+    function pickQuestionForCurrentTurn() {
+      const custom = state.customSubject && state.customSubject.trim();
+      if (state.subjectId === "math") {
+        return generateMathQuestion(state.grade);
+      }
+      if (custom) {
+        const stop = state.routeStops[state.currentStopIdx] || { city: "העיר הבאה" };
+        const basePool = Object.values(QUESTION_BANK).flat();
+        const sample = basePool[Math.floor(Math.random() * basePool.length)];
+        return {
+          q: `[נושא: ${custom} • ${stop.city}] ${sample.q}`,
+          options: [...sample.options],
+          ans: sample.ans,
+          hint: `${sample.hint} (התמקד בנושא ${custom})`
+        };
+      }
+      const pool = state.subjectId === "mix"
+        ? Object.values(QUESTION_BANK).flat()
+        : (QUESTION_BANK[state.subjectId] || Object.values(QUESTION_BANK).flat());
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      return shuffleQuestionChoice(chosen.q, chosen.options, chosen.ans, chosen.hint);
+    }
+
+    function shuffleQuestionChoice(q, rawOptions, correctAnsIdx, hint) {
+      const tagged = rawOptions.map((text, idx) => ({
+        text,
+        isCorrect: idx === correctAnsIdx
+      }));
+      for (let i = tagged.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+      }
+      // Avoid landing on index 0 repeatedly when shuffling
+      if (tagged.length > 2 && tagged[0].isCorrect) {
+        const swapIdx = 1 + Math.floor(Math.random() * (tagged.length - 1));
+        [tagged[0], tagged[swapIdx]] = [tagged[swapIdx], tagged[0]];
+      }
+      return {
+        q,
+        options: tagged.map(item => item.text),
+        ans: tagged.findIndex(item => item.isCorrect),
+        hint
+      };
+    }
+
+    function startGame() {
+      if (!state.drawnCountries || state.drawnCountries.length < 5) {
+        drawNewCountries(false);
+      }
+      buildRouteStops();
+      if (!state.routeStops || state.routeStops.length === 0) {
+        state.routeStops = [{ city: "ירושלים", country: "ישראל", flag: "🇮🇱", countryIdx: 0, unlockCost: 0 }];
+      }
+      const diff = getDifficultyObj();
+      state.currentStopIdx = 0;
+      state.lives = diff.lives;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.citiesCompleted = 0;
+      state.answeredCurrent = false;
+      state.lifelineUsageCount = { fifty: 0, hint: 0, swap: 0 };
+      state.newRecordAchieved = false;
+
+      document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("summary-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+
+      updateHud();
+      renderDrawnCountries();
+      renderMoneyLadders();
+      loadQuestionForCurrentStop();
+    }
+
+    function updateHud() {
+      document.getElementById("hud-grade").textContent = `כיתה ${state.grade}`;
+      document.getElementById("hud-subject").textContent = `📚 ${getActiveSubjectLabel()}`;
+      document.getElementById("hud-coins").textContent = `🪙 ${state.coins} ₪`;
+      const diff = getDifficultyObj();
+      const hearts = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, diff.lives - state.lives));
+      document.getElementById("hud-lives").textContent = hearts;
+    }
+
+    function loadQuestionForCurrentStop() {
+      if (!state.routeStops || state.routeStops.length === 0) {
+        buildRouteStops();
+      }
+      const stop = state.routeStops[state.currentStopIdx] || state.routeStops[0] || {
+        city: "ירושלים",
+        country: "ישראל",
+        flag: "🇮🇱"
+      };
+      const diff = getDifficultyObj();
+      const subjObj = getActiveSubjectObj();
+      state.currentQuestion = pickQuestionForCurrentTurn();
+      state.answeredCurrent = false;
+      state.eliminatedOptionIndices = [];
+
+      // Safely update dynamic city skyline header without losing overlay controls
+      const skylineBox = document.getElementById("quiz-skyline-container");
+      const overlayTop = document.getElementById("skyline-overlay-top");
+      if (skylineBox) {
+        const oldSvg = skylineBox.querySelector("svg");
+        if (oldSvg) oldSvg.remove();
+        skylineBox.insertAdjacentHTML("afterbegin", renderCitySkylineSVG(stop.city, false));
+        if (overlayTop && !skylineBox.contains(overlayTop)) {
+          skylineBox.appendChild(overlayTop);
+        }
+      }
+      const cityTagEl = document.getElementById("skyline-city-label");
+      if (cityTagEl) {
+        cityTagEl.textContent = `${stop.flag} ${stop.city}, ${stop.country}`;
+      }
+
+      const questionPrize = diff.reward + diff.cityBonus + (state.streak * diff.streakBonus);
+      document.getElementById("q-gold-prize").textContent = `${questionPrize} ₪`;
+      document.getElementById("q-city-label").textContent = `עיר ${state.currentStopIdx + 1} מתוך ${state.routeStops.length}`;
+      document.getElementById("q-subject-label").textContent = `מקצוע: ${getActiveSubjectLabel()}`;
+      document.getElementById("q-subject-hex").textContent = state.customSubject.trim() ? "🎯" : subjObj.icon;
+      document.getElementById("q-text").textContent = state.currentQuestion.q;
+
+      const fb = document.getElementById("q-feedback");
+      fb.classList.add("hidden");
+      fb.className = "feedback-banner hidden";
+
+      document.getElementById("btn-next-step").classList.add("hidden");
+      document.getElementById("q-streak-info").textContent = `רצף נוכחי: ${state.streak} (שיא: ${state.bestStreak})`;
+
+      renderOptions();
+      renderLifelines();
+    }
+
+    function renderOptions() {
+      const container = document.getElementById("q-options");
+      container.innerHTML = state.currentQuestion.options.map((opt, idx) => {
+        const isElim = state.eliminatedOptionIndices.includes(idx);
+        return `
+          <button
+            type="button"
+            class="hex-option-btn ${isElim ? "eliminated" : ""}"
+            ${state.answeredCurrent || isElim ? "disabled" : ""}
+            onclick="submitAnswer(${idx})"
+          >
+            <span class="hex-letter">${HEBREW_LETTERS[idx] || ""}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function getLifelineCost(type) {
+      const count = state.lifelineUsageCount[type] || 0;
+      if (count === 0) return 0;
+      const base = type === "fifty" ? 80 : type === "hint" ? 60 : 90;
+      return base * count;
+    }
+
+    function renderLifelines() {
+      const bar = document.getElementById("lifelines-bar");
+      const defs = [
+        { id: "fifty", label: "50:50" },
+        { id: "hint", label: "💡 רמז" },
+        { id: "swap", label: "🔄 החלף שאלה" }
+      ];
+      bar.innerHTML = defs.map(d => {
+        const cost = getLifelineCost(d.id);
+        const tag = cost === 0 ? "חינם (0 ₪)" : `${cost} ₪`;
+        return `
+          <button
+            type="button"
+            class="btn"
+            ${state.answeredCurrent ? "disabled" : ""}
+            onclick="useLifeline('${d.id}')"
+          >
+            ${d.label} • <span style="color:#fde68a;">${tag}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function useLifeline(type) {
+      if (state.answeredCurrent) return;
+      const cost = getLifelineCost(type);
+      if (state.coins < cost) {
+        showToast(`חסרים לך מטבעות (${cost} ₪) להפעלת גלגל ההצלה`);
+        return;
+      }
+      state.coins -= cost;
+      state.lifelineUsageCount[type] = (state.lifelineUsageCount[type] || 0) + 1;
+      updateHud();
+
+      const fb = document.getElementById("q-feedback");
+      if (type === "fifty") {
+        const wrongIndices = [0, 1, 2, 3].filter(i => i !== state.currentQuestion.ans);
+        wrongIndices.sort(() => Math.random() - 0.5);
+        state.eliminatedOptionIndices = wrongIndices.slice(0, 2);
+        renderOptions();
+        fb.textContent = cost === 0
+          ? "✂️ 50:50 הופעל בחינם (0 ₪)! הוסרו שתי תשובות שגויות."
+          : `✂️ 50:50 הופעל (${cost} ₪)! הוסרו שתי תשובות שגויות.`;
+        fb.className = "feedback-banner";
+        fb.classList.remove("hidden");
+      } else if (type === "hint") {
+        fb.textContent = `💡 רמז: ${state.currentQuestion.hint}`;
+        fb.className = "feedback-banner";
+        fb.classList.remove("hidden");
+      } else if (type === "swap") {
+        showToast(cost === 0 ? "🔄 שאלה חדשה בחינם (0 ₪)!" : `🔄 הוחלפה שאלה (${cost} ₪)`);
+        loadQuestionForCurrentStop();
+      }
+      renderLifelines();
+    }
+
+    function submitAnswer(chosenIdx) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const diff = getDifficultyObj();
+      const correctIdx = state.currentQuestion.ans;
+      const isCorrect = chosenIdx === correctIdx;
+      const buttons = document.querySelectorAll("#q-options .hex-option-btn");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correctIdx) btn.classList.add("correct");
+        if (idx === chosenIdx && !isCorrect) btn.classList.add("wrong");
+      });
+
+      const fb = document.getElementById("q-feedback");
+      fb.classList.remove("hidden");
+
+      if (isCorrect) {
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.citiesCompleted += 1;
+        const streakEarned = state.streak > 1 ? (state.streak - 1) * diff.streakBonus : 0;
+        const totalEarned = diff.reward + diff.cityBonus + streakEarned;
+        state.coins += totalEarned;
+
+        fb.className = "feedback-banner ok";
+        fb.textContent = `🎉 מדויק! כבשת את העיר וזכית ב-+${totalEarned} ₪ (${diff.reward} שאלה + ${diff.cityBonus} עיר${streakEarned > 0 ? ` + ${streakEarned} רצף` : ""}).`;
+      } else {
+        state.lives -= 1;
+        state.streak = 0;
+        fb.className = "feedback-banner bad";
+        fb.textContent = `כמעט! התשובה הנכונה היא: "${state.currentQuestion.options[correctIdx]}". נותר${state.lives === 1 ? "ה לב אחד" : `ו ${state.lives} לבבות`}.`;
+      }
+
+      updateHud();
+      renderLifelines();
+      renderDrawnCountries();
+      renderMoneyLadders();
+      document.getElementById("q-streak-info").textContent = `רצף נוכחי: ${state.streak} (שיא: ${state.bestStreak})`;
+
+      const nextBtn = document.getElementById("btn-next-step");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = (state.lives <= 0 || state.currentStopIdx + 1 >= state.routeStops.length)
+        ? "לסיכום המסע 🏁"
+        : "לשלב הבא ←";
+    }
+
+    function advanceAfterAnswer() {
+      if (state.lives <= 0 || state.currentStopIdx + 1 >= state.routeStops.length) {
+        finishRound();
+        return;
+      }
+      const nextStop = state.routeStops[state.currentStopIdx + 1];
+      const nextCountryIdx = nextStop ? (nextStop.countryIdx ?? 0) : 0;
+      if (nextCountryIdx > 0 && !state.unlockedCountries[nextCountryIdx]) {
+        const cost = COUNTRY_UNLOCK_COSTS[nextCountryIdx] ?? 80000;
+        if (state.coins >= cost) {
+          unlockCountry(nextCountryIdx);
+        } else {
+          showToast(`🔒 הגעת למדינה ${nextCountryIdx + 1} (${nextStop.country})! נדרשים ${cost.toLocaleString("en-US")} ₪ לפתיחה. בינתיים תוכל להמשיך לצבור מטבעות במדינות הפתוחות.`);
+          loadQuestionForCurrentStop();
+          return;
+        }
+      }
+      state.currentStopIdx += 1;
+      renderMoneyLadders();
+      loadQuestionForCurrentStop();
+    }
+
+    /* ========================================================================
+       SUMMARY, CHALLENGE CARD & LOCAL LEADERBOARD
+       ======================================================================== */
+    function buildChallengeText(summary) {
+      return [
+        `🌍 מסע הערים והכסף — כרטיס אתגר!`,
+        `🎓 כיתה: ${summary.grade} | 📚 מקצוע: ${summary.subject}`,
+        `🔥 רמה: ${summary.difficulty} | ⚡ מסלול: ${summary.routeLabel}`,
+        `🏙️ ערים שנכבשו: ${summary.citiesCompleted}/${summary.totalStops} | 🪙 מטבעות: ${summary.coins} ₪ | 🔥 רצף שיא: ${summary.bestStreak}`,
+        `תעקוף את התוצאה שלי? 💪`
+      ].join("\n");
+    }
+
+    function finishRound() {
+      const diff = getDifficultyObj();
+      const lenObj = ROUTE_LENGTHS.find(l => l.id === state.routeLength) || ROUTE_LENGTHS[1];
+      const wonAll = state.lives > 0 && state.citiesCompleted >= state.routeStops.length;
+
+      const summary = {
+        wonAll,
+        grade: state.grade,
+        subject: getActiveSubjectLabel(),
+        difficulty: diff.name,
+        routeLengthId: state.routeLength,
+        routeLabel: lenObj.name,
+        citiesCompleted: state.citiesCompleted,
+        totalStops: state.routeStops.length,
+        coins: state.coins,
+        bestStreak: state.bestStreak,
+        dateStr: new Date().toLocaleDateString("he-IL")
+      };
+
+      state.lastRoundSummary = summary;
+      state.newRecordAchieved = saveScoreToLeaderboard(summary);
+
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("summary-screen").classList.remove("hidden");
+
+      document.getElementById("summary-headline").textContent = wonAll
+        ? "🏆 אלוף המסע! השלמת את כל הערים!"
+        : "🏁 סיימת את הסיבוב — כמעט בפסגה!";
+
+      document.getElementById("summary-subtitle").textContent = state.newRecordAchieved
+        ? "🌟 שיא מקומי חדש נרשם בלוח השיאים של הדפדפן!"
+        : "התוצאה נשמרה בלוח השיאים המקומי ותוכל לאתגר חברים מיד.";
+
+      document.getElementById("summary-stats").innerHTML = `
+        <div class="country-card"><div class="choice-sub">ערים שנכבשו</div><div class="choice-title">${summary.citiesCompleted} / ${summary.totalStops}</div></div>
+        <div class="country-card"><div class="choice-sub">סה״כ מטבעות</div><div class="choice-title">🪙 ${summary.coins} ₪</div></div>
+        <div class="country-card"><div class="choice-sub">רצף תשובות שיא</div><div class="choice-title">🔥 ${summary.bestStreak}</div></div>
+      `;
+
+      const shareText = buildChallengeText(summary);
+      document.getElementById("summary-share-text").textContent = shareText;
+      document.getElementById("modal-share-text").textContent = shareText;
+      renderLeaderboardTable();
+    }
+
+    function getLeaderboard() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScoreToLeaderboard(summary) {
+      const list = getLeaderboard();
+      const prevBest = list.length > 0 ? Math.max(...list.map(x => x.coins || 0)) : -1;
+      list.push(summary);
+      list.sort((a, b) => (b.coins - a.coins) || (b.citiesCompleted - a.citiesCompleted));
+      const trimmed = list.slice(0, 25);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+      } catch (e) {}
+      return summary.coins > prevBest;
+    }
+
+    function renderLeaderboardTable() {
+      const gradeFilter = document.getElementById("lb-grade-filter")?.value || "ALL";
+      const lenFilter = document.getElementById("lb-len-filter")?.value || "ALL";
+      const items = getLeaderboard().filter(item => {
+        const matchGrade = gradeFilter === "ALL" || item.grade === gradeFilter;
+        const matchLen = lenFilter === "ALL" || item.routeLengthId === lenFilter;
+        return matchGrade && matchLen;
+      });
+
+      const rowsHtml = items.length === 0
+        ? `<tr><td colspan="7" style="color:var(--muted); text-align:center;">עדיין אין שיאים שמורים — שחק סיבוב והתחל לטפס!</td></tr>`
+        : items.slice(0, 8).map((row, idx) => `
+          <tr>
+            <td><strong>#${idx + 1}</strong></td>
+            <td>${row.subject}</td>
+            <td>${row.grade}</td>
+            <td>${row.difficulty}</td>
+            <td>${row.citiesCompleted}/${row.totalStops}</td>
+            <td><strong>🪙 ${row.coins} ₪</strong></td>
+            <td>${row.dateStr}</td>
+          </tr>
+        `).join("");
+
+      const lbBody = document.getElementById("lb-tbody");
+      const modalLbBody = document.getElementById("modal-lb-tbody");
+      if (lbBody) lbBody.innerHTML = rowsHtml;
+      if (modalLbBody) modalLbBody.innerHTML = rowsHtml;
+    }
+
+    function clearLeaderboard() {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      renderLeaderboardTable();
+      showToast("לוח השיאים המקומי אופס");
+    }
+
+    function copyChallengeCard() {
+      const summaryEl = document.getElementById("summary-share-text");
+      const modalEl = document.getElementById("modal-share-text");
+      const text = (summaryEl && summaryEl.textContent.trim())
+        || (modalEl && modalEl.textContent.trim())
+        || "";
+      if (!text) {
+        showToast("שחק סיבוב כדי ליצור כרטיס אתגר מלא");
+        return;
+      }
+      fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("📋 כרטיס האתגר הועתק ללוח!");
+      } catch (e) {
+        showToast("לא ניתן להעתיק אוטומטית בדפדפן זה");
+      }
+    }
+
+    function returnToSetup() {
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("summary-screen").classList.add("hidden");
+      document.getElementById("setup-screen").classList.remove("hidden");
+      renderDrawnCountries();
+      renderMoneyLadders();
+      renderSummaryStrip();
+      showToast("🏠 חזרת למסך הבית");
+    }
+
+    function downloadGameHtmlFile() {
+      try {
+        // Build a clean HTML snapshot so the downloaded file opens cleanly from scratch
+        const clone = document.documentElement.cloneNode(true);
+        const toastEl = clone.querySelector("#toast");
+        if (toastEl) {
+          toastEl.textContent = "";
+          toastEl.className = "toast";
+        }
+        const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "city_trivia_journey.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("⬇️ הקובץ city_trivia_journey.html ירד למחשב!");
+      } catch (err) {
+        showToast("לא ניתן להוריד את הקובץ אוטומטית בדפדפן זה");
+      }
+    }
+
+    function openSubjectModal() {
+      renderSubjects();
+      document.getElementById("subject-modal").classList.add("open");
+    }
+
+    function closeSubjectModal() {
+      document.getElementById("subject-modal").classList.remove("open");
+    }
+
+    function openShareModal() {
+      if (state.lastRoundSummary) {
+        document.getElementById("modal-share-text").textContent = buildChallengeText(state.lastRoundSummary);
+      } else {
+        const diff = getDifficultyObj();
+        document.getElementById("modal-share-text").textContent =
+          `🌍 מסע הערים והכסף\nכיתה ${state.grade} • מקצוע: ${getActiveSubjectLabel()} • רמה: ${diff.name}\nמטבעות נוכחיים: ${state.coins} ₪ • ערים שנכבשו: ${state.citiesCompleted}`;
+      }
+      document.getElementById("share-modal").classList.add("open");
+    }
+
+    function closeShareModal() {
+      document.getElementById("share-modal").classList.remove("open");
+    }
+
+    function openLeaderboardModal() {
+      renderLeaderboardTable();
+      document.getElementById("lb-modal").classList.add("open");
+    }
+
+    function closeLeaderboardModal() {
+      document.getElementById("lb-modal").classList.remove("open");
+    }
+
+    function init() {
+      try {
+        renderSubjects();
+        renderGrades();
+        renderDifficulties();
+        renderLengths();
+        drawNewCountries(false);
+        renderLeaderboardTable();
+        updateHud();
+      } catch (err) {
+        console.error("Initialization error:", err);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  </script>
+
+</body></html>
